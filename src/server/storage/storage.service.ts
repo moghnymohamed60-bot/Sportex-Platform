@@ -24,7 +24,6 @@ export abstract class StorageService {
   abstract read(key: string): Promise<Uint8Array>;
   abstract url(key: string): Promise<string>;
   abstract remove(key: string): Promise<void>;
-
 }
 
 export const UPLOAD_SECONDS = 5 * 60;

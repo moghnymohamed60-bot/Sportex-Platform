@@ -48,8 +48,7 @@ const hoursOf = (booking: { hours: Prisma.JsonValue }) => booking.hours as strin
 const depositOf = ({ payments }: Details) =>
   payments.find(({ status, refunds }) => status === 'SUCCEEDED' && refunds.length === 0);
 
-export class BookingsService implements PaidHandler
-{
+export class BookingsService implements PaidHandler {
   private readonly logger = createLogger(BookingsService.name);
 
   constructor(
@@ -57,9 +56,8 @@ export class BookingsService implements PaidHandler
     private readonly context: MemberContext,
     private readonly payments: PaymentsService,
     private readonly notifier: NotifierService,
-      private readonly clock: Clock,
+    private readonly clock: Clock,
   ) {}
-
 
   async courts(actor: Actor): Promise<CourtList> {
     const now = this.clock.now();

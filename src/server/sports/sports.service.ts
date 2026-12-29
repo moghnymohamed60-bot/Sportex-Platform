@@ -45,7 +45,7 @@ export class SportsService {
     private readonly prisma: Database,
     private readonly context: MemberContext,
     private readonly notifier: NotifierService,
-      private readonly clock: Clock,
+    private readonly clock: Clock,
   ) {}
 
   async list(actor: Actor): Promise<SportList> {

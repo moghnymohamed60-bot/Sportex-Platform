@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { announcementSchema } from './member';
+import { announcementSchema, imageField } from './member';
 
 const day = z.iso.date();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -54,6 +54,7 @@ export const saveCourtSchema = z
     opensHour: z.number().int().min(0).max(23),
     closesHour: z.number().int().min(1).max(24),
     isActive: z.boolean(),
+    imageId: z.string().max(100).nullable().default(null),
   })
   .refine((court) => court.closesHour > court.opensHour, {
     path: ['closesHour'],
@@ -75,6 +76,7 @@ export const adminCourtSchema = z.object({
   closesHour: z.number(),
   isActive: z.boolean(),
   upcoming: z.number(),
+  ...imageField,
 });
 export const adminCourtsSchema = z.object({ items: z.array(adminCourtSchema) });
 
@@ -104,6 +106,7 @@ export const saveTripSchema = z
     capacity: z.number().int().min(1).max(500),
     /** Members see open trips only. */
     open: z.boolean(),
+    imageId: z.string().max(100).nullable().default(null),
   })
   .refine((trip) => `${trip.endDay}T${trip.endTime}` > `${trip.startDay}T${trip.startTime}`, {
     path: ['endDay'],
@@ -122,6 +125,7 @@ export const adminTripSchema = z.object({
   capacity: z.number(),
   taken: z.number(),
   status: z.enum(['DRAFT', 'OPEN', 'CANCELLED', 'COMPLETED']),
+  ...imageField,
 });
 export const adminTripsSchema = z.object({ now: instant, items: z.array(adminTripSchema) });
 
@@ -134,6 +138,7 @@ export const postNewsSchema = z
     eventDay: day.optional(),
     eventTime: time.optional(),
     eventPlace: z.string().trim().max(100).optional(),
+    imageId: z.string().max(100).nullable().default(null),
   })
   .refine((news) => !news.eventDay === !news.eventTime, {
     path: ['eventTime'],

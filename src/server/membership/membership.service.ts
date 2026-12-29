@@ -36,7 +36,6 @@ export class MembershipService implements PaidHandler {
     private readonly clock: Clock,
   ) {}
 
-
   async overview(actor: Actor): Promise<MembershipOverview> {
     const { db, club, member, people } = await this.context.circle(actor);
     const today = todayIn(club.timezone, this.clock.now());

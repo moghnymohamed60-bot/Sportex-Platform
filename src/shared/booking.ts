@@ -52,7 +52,6 @@ export const courtTimesSchema = z.object({
   ),
 });
 
-
 export const createBookingSchema = z.object({
   courtId: z.string().min(1).max(36),
   hours: z.array(z.iso.datetime()).min(1).max(12),

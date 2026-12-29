@@ -12,7 +12,7 @@ export interface Notice {
   deepLink?: string;
 }
 
-/** People can turn these off in Settings. The rest always arrives. */
+/** When one of these is off, its notices still come into the list, but without the unread badge. */
 const settingFor = {
   TRAINING: 'notifyTraining',
   MATCH: 'notifyTraining',
@@ -35,8 +35,10 @@ export class NotifierService {
       const db = this.prisma.forClub(notice.clubId);
       const user = await db.user.findFirst({ where: { id: notice.userId, deletedAt: null } });
       const setting = settingFor[notice.type as keyof typeof settingFor];
-      if (!user || (setting && !user[setting])) return;
-      await db.notification.create({ data: { ...notice, createdAt: this.clock.now() } });
+      if (!user) return;
+      const createdAt = this.clock.now();
+      const readAt = setting && !user[setting] ? createdAt : null;
+      await db.notification.create({ data: { ...notice, createdAt, readAt } });
     } catch (error) {
       this.logger.error('A notification was not saved', (error as Error).stack);
     }
@@ -55,17 +57,16 @@ export class NotifierService {
     const db = this.prisma.forClub(notice.clubId);
     const setting = settingFor[notice.type as keyof typeof settingFor];
     const users = await db.user.findMany({
-      where: {
-        role: 'MEMBER',
-        status: 'ACTIVE',
-        deletedAt: null,
-        ...(setting && { [setting]: true }),
-      },
-      select: { id: true },
+      where: { role: 'MEMBER', status: 'ACTIVE', deletedAt: null },
     });
     const createdAt = this.clock.now();
     await db.notification.createMany({
-      data: users.map(({ id: userId }) => ({ ...notice, userId, createdAt })),
+      data: users.map((user) => ({
+        ...notice,
+        userId: user.id,
+        createdAt,
+        readAt: setting && !user[setting] ? createdAt : null,
+      })),
     });
     return users.length;
   }

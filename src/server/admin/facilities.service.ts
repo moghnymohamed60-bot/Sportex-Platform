@@ -11,6 +11,7 @@ import {
   zonedToUtc,
 } from '@/shared';
 import type { Actor } from '../auth/actor';
+import { findImage } from '@/lib/images';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub } from '../db/numbering';
@@ -46,6 +47,7 @@ export class FacilitiesService {
   /** Bookings that were already made keep their price and their hour. */
   async saveCourt(actor: Actor, id: string | null, input: SaveCourtInput): Promise<AdminCourt> {
     const { clubId } = actor;
+    checkPhoto(input.imageId);
     const { opensHour, closesHour, ...data } = input;
     const saved = await unique('A court with this name exists.', () =>
       this.prisma.unscoped.$transaction(async (tx) => {
@@ -120,6 +122,7 @@ export class FacilitiesService {
   }
 
   async saveTrip(actor: Actor, id: string | null, input: SaveTripInput): Promise<AdminTrip> {
+    checkPhoto(input.imageId);
     await this.trips.releaseExpired();
     const { clubId } = actor;
     const { startDay, startTime, endDay, endTime, open, ...rest } = input;
@@ -133,6 +136,7 @@ export class FacilitiesService {
     }
     const data = {
       ...rest,
+      gallery: [2, 3].map((n) => `${rest.imageId}-${n}`).filter((image) => findImage(image)),
       startsAt,
       endsAt,
       status: open ? ('OPEN' as const) : ('DRAFT' as const),
@@ -195,6 +199,7 @@ export class FacilitiesService {
   }
 
   async postNews(actor: Actor, input: PostNewsInput): Promise<PostedNews> {
+    checkPhoto(input.imageId);
     const { clubId, userId } = actor;
     const club = await this.prisma.unscoped.club.findUniqueOrThrow({ where: { id: clubId } });
     const { title, body, tag, eventDay, eventTime, eventPlace } = input;
@@ -206,6 +211,7 @@ export class FacilitiesService {
         title,
         body,
         tag: tag || null,
+        imageId: input.imageId,
         eventAt: eventDay && eventTime ? zonedToUtc(eventDay, eventTime, club.timezone) : null,
         eventPlace: eventPlace || null,
         publishedAt: now,
@@ -220,7 +226,7 @@ export class FacilitiesService {
       body: body.length > 120 ? `${body.slice(0, 119).trimEnd()}…` : body,
       deepLink: `/news/${row.id}`,
     });
-    const news: Announcement = await this.news.view(row);
+    const news = this.news.view(row);
     return { news, told };
   }
 
@@ -261,6 +267,15 @@ export class FacilitiesService {
   }
 }
 
+/** Only photos from the checked list, so that no picture without a licence gets in. */
+function checkPhoto(id: string | null) {
+  if (id && !findImage(id)) {
+    throw new AppError('VALIDATION_FAILED', 'Choose a photo from the list.', {
+      imageId: 'unknown',
+    });
+  }
+}
+
 async function unique<T>(message: string, save: () => Promise<T>): Promise<T> {
   try {
     return await save();
@@ -297,6 +312,7 @@ const courtView = (
   opensHour: Math.min(...row.courtOpeningHours.map(({ opensHour }) => opensHour), 24),
   closesHour: Math.max(...row.courtOpeningHours.map(({ closesHour }) => closesHour), 0),
   isActive: row.isActive,
+  imageId: row.imageId,
   upcoming,
 });
 
@@ -322,4 +338,5 @@ const tripView = (row: TripRow): AdminTrip => ({
   capacity: row.capacity,
   taken: seats(row),
   status: row.status,
+  imageId: row.imageId,
 });

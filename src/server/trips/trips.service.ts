@@ -40,8 +40,7 @@ const withSeats = { tripBookings: { where: holdsSeats } } satisfies Prisma.TripI
 const paidOf = ({ payments }: Details) =>
   payments.find(({ status, refunds }) => status === 'SUCCEEDED' && refunds.length === 0);
 
-export class TripsService implements PaidHandler
-{
+export class TripsService implements PaidHandler {
   private readonly logger = createLogger(TripsService.name);
 
   constructor(
@@ -49,9 +48,8 @@ export class TripsService implements PaidHandler
     private readonly context: MemberContext,
     private readonly payments: PaymentsService,
     private readonly notifier: NotifierService,
-      private readonly clock: Clock,
+    private readonly clock: Clock,
   ) {}
-
 
   async list(actor: Actor): Promise<TripList> {
     await this.releaseExpired();
@@ -93,6 +91,7 @@ export class TripsService implements PaidHandler
       summary: trip.summary,
       meetingPoint: trip.meetingPoint,
       included: trip.included as string[],
+      gallery: trip.gallery as string[],
       seated: seated.map((passenger) => passenger.member.membershipNo),
     };
   }
