@@ -4,13 +4,11 @@ import { AppError } from '../errors';
 import { Clock } from '../clock';
 import type { Announcement as AnnouncementRow } from '../../generated/mysql/client';
 import { Database } from '../db/database';
-import { StorageService } from '../storage/storage.service';
 
 /** Club announcements, and each person's own notifications. */
 export class NewsService {
   constructor(
     private readonly prisma: Database,
-    private readonly storage: StorageService,
     private readonly clock: Clock,
   ) {}
 
@@ -19,15 +17,13 @@ export class NewsService {
     return { deletedAt: null, publishedAt: { lte: this.clock.now() } };
   }
 
-  async view(row: AnnouncementRow): Promise<Announcement> {
+  view(row: AnnouncementRow): Announcement {
     return {
       id: row.id,
       title: row.title,
       tag: row.tag,
       body: row.body,
-      imageUrl: row.imageKey && (await this.storage.url(row.imageKey)),
-      imageAlt: row.imageAlt,
-      imageHash: row.imageHash,
+      imageId: row.imageId,
       eventAt: row.eventAt?.toISOString() ?? null,
       eventPlace: row.eventPlace,
       publishedAt: (row.publishedAt as Date).toISOString(),
@@ -41,7 +37,7 @@ export class NewsService {
       take: limit + 1,
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     });
-    const items = await Promise.all(rows.slice(0, limit).map((row) => this.view(row)));
+    const items = rows.slice(0, limit).map((row) => this.view(row));
     return { now: this.clock.now().toISOString(), items, next: nextCursor(rows, limit) };
   }
 

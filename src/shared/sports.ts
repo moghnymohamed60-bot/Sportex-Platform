@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { photoFields } from './member';
+import { imageField } from './member';
 
 const day = z.iso.date();
 const instant = z.iso.datetime();
@@ -37,7 +37,7 @@ export const registrationSchema = z.object({
 export const sportListSchema = z.object({
   sports: z.array(
     sport.extend({
-      ...photoFields,
+      ...imageField,
       /** False for a sport with one training programme and no age groups. */
       hasTeams: z.boolean(),
       /** The only thing to join, for a sport without teams. */
@@ -51,7 +51,7 @@ export const sportListSchema = z.object({
 });
 
 export const sportTeamsSchema = z.object({
-  sport: sport.extend(photoFields),
+  sport: sport.extend(imageField),
   /** Marks the member's own age group. */
   birthYear: z.number(),
   /** The year in which the season starts. Ages are counted in it. */

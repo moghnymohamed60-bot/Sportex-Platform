@@ -19,7 +19,6 @@ import { MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
 import { Database } from '../db/database';
-import { StorageService } from '../storage/storage.service';
 import { createLogger } from '../logger';
 
 type Tx = Prisma.TransactionClient;
@@ -41,37 +40,18 @@ const withSeats = { tripBookings: { where: holdsSeats } } satisfies Prisma.TripI
 const paidOf = ({ payments }: Details) =>
   payments.find(({ status, refunds }) => status === 'SUCCEEDED' && refunds.length === 0);
 
-export class TripsService
-  implements PaidHandler, OnModuleInit, OnApplicationBootstrap, OnApplicationShutdown
+export class TripsService implements PaidHandler
 {
   private readonly logger = createLogger(TripsService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: Database,
     private readonly context: MemberContext,
     private readonly payments: PaymentsService,
     private readonly notifier: NotifierService,
-    private readonly storage: StorageService,
-    private readonly clock: Clock,
+      private readonly clock: Clock,
   ) {}
 
-  onModuleInit() {
-    this.payments.handle('TRIP', this);
-  }
-
-  onApplicationBootstrap() {
-    this.timer = setInterval(() => {
-      this.releaseExpired().catch((error: unknown) =>
-        this.logger.error('Releasing unpaid seats failed', (error as Error).stack),
-      );
-    }, 60_000);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
 
   async list(actor: Actor): Promise<TripList> {
     await this.releaseExpired();
@@ -506,7 +486,7 @@ export class TripsService
       id: trip.id,
       title: trip.title,
       city: trip.city,
-      ...(await this.storage.photo(trip)),
+      imageId: trip.imageId,
       startsAt: trip.startsAt.toISOString(),
       endsAt: trip.endsAt.toISOString(),
       pricePiastres: trip.pricePiastres,

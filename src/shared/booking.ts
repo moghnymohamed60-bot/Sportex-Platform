@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageQuerySchema, photoFields } from './member';
+import { pageQuerySchema, imageField } from './member';
 
 const instant = z.string();
 const HOUR = 60 * 60_000;
@@ -17,7 +17,7 @@ export const courtSchema = z.object({
   name: z.string(),
   sport: z.string(),
   surface: z.string(),
-  ...photoFields,
+  ...imageField,
   players: z.number(),
   /** Both are for one hour. */
   pricePiastres: z.number(),
@@ -52,7 +52,6 @@ export const courtTimesSchema = z.object({
   ),
 });
 
-/** Where the payment page sends the person back to. */
 
 export const createBookingSchema = z.object({
   courtId: z.string().min(1).max(36),

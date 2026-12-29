@@ -28,12 +28,12 @@ export class HomeService {
     const [stories, latest, events, unread, sessions, photoUrl] = await Promise.all([
       // News with a picture goes in the carousel, the newest other news or event in the card.
       db.announcement.findMany({
-        where: { ...published, imageKey: { not: null }, eventAt: null },
+        where: { ...published, imageId: { not: null }, eventAt: null },
         orderBy: [...newest],
         take: STORIES,
       }),
       db.announcement.findFirst({
-        where: { ...published, OR: [{ imageKey: null }, { eventAt: { not: null } }] },
+        where: { ...published, OR: [{ imageId: null }, { eventAt: { not: null } }] },
         orderBy: [...newest],
       }),
       db.announcement.findMany({
@@ -59,9 +59,9 @@ export class HomeService {
       photoUrl,
       teams,
       unread,
-      stories: await Promise.all(stories.map((row) => this.news.view(row))),
-      latest: latest && (await this.news.view(latest)),
-      events: await Promise.all(events.map((row) => this.news.view(row))),
+      stories: stories.map((row) => this.news.view(row)),
+      latest: latest && this.news.view(latest),
+      events: events.map((row) => this.news.view(row)),
       sessions: sessions.filter((s) => s.startsAt < midnight),
       tomorrow: sessions.filter((s) => s.startsAt >= midnight),
     };

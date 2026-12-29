@@ -19,7 +19,6 @@ import type { FamilyRelation, Member, Prisma, Sport, Team } from '../../generate
 import { isoDay, MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';
-import { StorageService } from '../storage/storage.service';
 
 const ADULT = 18;
 const playing = { leftOn: null };
@@ -46,8 +45,7 @@ export class SportsService {
     private readonly prisma: Database,
     private readonly context: MemberContext,
     private readonly notifier: NotifierService,
-    private readonly storage: StorageService,
-    private readonly clock: Clock,
+      private readonly clock: Clock,
   ) {}
 
   async list(actor: Actor): Promise<SportList> {
@@ -74,7 +72,7 @@ export class SportsService {
           const hasTeams = sport.teams.some((team) => team.kind !== 'PROGRAMME');
           return {
             ...sportView(sport),
-            ...(await this.storage.photo(sport)),
+            imageId: sport.imageId,
             hasTeams,
             programmeId: hasTeams ? null : (programme?.id ?? null),
             playsIn: players.find((player) => player.team.sportId === sport.id)?.team.name ?? null,
@@ -99,7 +97,7 @@ export class SportsService {
     });
     if (!sport) throw notFound('This sport is not available.');
     return {
-      sport: { ...sportView(sport), ...(await this.storage.photo(sport)) },
+      sport: { ...sportView(sport), imageId: sport.imageId },
       birthYear: member.birthDate.getUTCFullYear(),
       year: Number(sport.teams[0]?.season.slice(0, 4) ?? this.clock.now().getUTCFullYear()),
       teams: sport.teams.map(teamView),

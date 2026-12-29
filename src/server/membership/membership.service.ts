@@ -27,7 +27,7 @@ const details = {
   payments: { orderBy: { id: 'desc' }, include: { refunds: true } },
 } as const satisfies Prisma.RenewalInclude;
 
-export class MembershipService implements PaidHandler, OnModuleInit {
+export class MembershipService implements PaidHandler {
   constructor(
     private readonly prisma: Database,
     private readonly context: MemberContext,
@@ -36,9 +36,6 @@ export class MembershipService implements PaidHandler, OnModuleInit {
     private readonly clock: Clock,
   ) {}
 
-  onModuleInit() {
-    this.payments.handle('RENEWAL', this);
-  }
 
   async overview(actor: Actor): Promise<MembershipOverview> {
     const { db, club, member, people } = await this.context.circle(actor);

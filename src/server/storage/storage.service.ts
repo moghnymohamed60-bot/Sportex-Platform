@@ -25,14 +25,6 @@ export abstract class StorageService {
   abstract url(key: string): Promise<string>;
   abstract remove(key: string): Promise<void>;
 
-  /** What the app needs to show the photo of a trip, court or sport. */
-  async photo(row: { photoKey: string | null; photoAlt: string | null; photoHash: string | null }) {
-    return {
-      photoUrl: row.photoKey && (await this.url(row.photoKey)),
-      photoAlt: row.photoAlt,
-      photoHash: row.photoHash,
-    };
-  }
 }
 
 export const UPLOAD_SECONDS = 5 * 60;

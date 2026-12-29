@@ -41,9 +41,8 @@ const documentView = ({ id, type, fileName, sizeBytes }: Document) => ({
 });
 
 /** An affiliate of 21 or older asks to become a main member. */
-export class SwitchService implements OnApplicationBootstrap, OnApplicationShutdown {
+export class SwitchService {
   private readonly logger = createLogger(SwitchService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: Database,
@@ -53,19 +52,6 @@ export class SwitchService implements OnApplicationBootstrap, OnApplicationShutd
     private readonly notifier: NotifierService,
     private readonly clock: Clock,
   ) {}
-
-  onApplicationBootstrap() {
-    this.timer = setInterval(() => {
-      this.removeOldDrafts().catch((error: unknown) =>
-        this.logger.error('Removing old uploads failed', (error as Error).stack),
-      );
-    }, HOUR);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
 
   async state(actor: Actor): Promise<MembershipSwitch> {
     const { db, club, member } = await this.context.load(actor);

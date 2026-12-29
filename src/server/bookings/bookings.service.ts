@@ -27,7 +27,6 @@ import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
 import { isTaken } from '../db/is-taken';
 import { Database } from '../db/database';
-import { StorageService } from '../storage/storage.service';
 import { createLogger } from '../logger';
 
 type Tx = Prisma.TransactionClient;
@@ -49,37 +48,18 @@ const hoursOf = (booking: { hours: Prisma.JsonValue }) => booking.hours as strin
 const depositOf = ({ payments }: Details) =>
   payments.find(({ status, refunds }) => status === 'SUCCEEDED' && refunds.length === 0);
 
-export class BookingsService
-  implements PaidHandler, OnModuleInit, OnApplicationBootstrap, OnApplicationShutdown
+export class BookingsService implements PaidHandler
 {
   private readonly logger = createLogger(BookingsService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: Database,
     private readonly context: MemberContext,
     private readonly payments: PaymentsService,
     private readonly notifier: NotifierService,
-    private readonly storage: StorageService,
-    private readonly clock: Clock,
+      private readonly clock: Clock,
   ) {}
 
-  onModuleInit() {
-    this.payments.handle('BOOKING', this);
-  }
-
-  onApplicationBootstrap() {
-    this.timer = setInterval(() => {
-      this.releaseExpired().catch((error: unknown) =>
-        this.logger.error('Releasing unpaid courts failed', (error as Error).stack),
-      );
-    }, 60_000);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
 
   async courts(actor: Actor): Promise<CourtList> {
     const now = this.clock.now();
@@ -471,7 +451,7 @@ export class BookingsService
       name: row.name,
       sport: row.sport,
       surface: row.surface,
-      ...(await this.storage.photo(row)),
+      imageId: row.imageId,
       players: row.players,
       pricePiastres: row.pricePiastres,
       depositPiastres: row.depositPiastres,

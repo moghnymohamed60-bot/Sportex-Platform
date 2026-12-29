@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Config } from '../config';
 import { HOUR, StorageService, UPLOAD_SECONDS } from './storage.service';
 
-type LocalConfig = Pick<Config, 'API_URL' | 'APP_SECRET'> & { STORAGE_DIR: string };
+type LocalConfig = Pick<Config, 'APP_URL' | 'APP_SECRET'> & { STORAGE_DIR: string };
 
 /**
  * Files in a folder on this computer, for development without a storage server.

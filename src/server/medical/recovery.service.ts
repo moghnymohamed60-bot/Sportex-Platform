@@ -14,9 +14,8 @@ import { createLogger } from '../logger';
 const HOUR = 60 * 60_000;
 
 /** My Recovery: read by the player, and by a parent while the player is under 18. */
-export class RecoveryService implements OnApplicationBootstrap, OnApplicationShutdown {
+export class RecoveryService {
   private readonly logger = createLogger(RecoveryService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: Database,
@@ -24,19 +23,6 @@ export class RecoveryService implements OnApplicationBootstrap, OnApplicationShu
     private readonly notices: MedicalNotices,
     private readonly clock: Clock,
   ) {}
-
-  onApplicationBootstrap() {
-    this.timer = setInterval(() => {
-      this.remind().catch((error: unknown) =>
-        this.logger.error('Check-up reminders failed', (error as Error).stack),
-      );
-    }, HOUR / 4);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
 
   async get(actor: Actor, wanted?: string): Promise<Recovery> {
     const { db, people, now, today } = await this.readable(actor);

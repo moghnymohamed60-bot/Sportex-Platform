@@ -12,21 +12,15 @@ export const pageQuerySchema = z.object({
 const page = <T extends z.ZodType>(item: T) =>
   z.object({ now: instant, items: z.array(item), next: z.string().nullable() });
 
-/** A photo, the text a screen reader says for it, and the blurhash to show while it loads. */
-export const photoFields = {
-  photoUrl: z.string().nullable(),
-  photoAlt: z.string().nullable(),
-  photoHash: z.string().nullable(),
-};
+/** An id from data/image-manifest.json. `<Photo id>` shows it, or a neutral tile for null. */
+export const imageField = { imageId: z.string().nullable() };
 
 export const announcementSchema = z.object({
   id: z.string(),
   title: z.string(),
   tag: z.string().nullable(),
   body: z.string(),
-  imageUrl: z.string().nullable(),
-  imageAlt: z.string().nullable(),
-  imageHash: z.string().nullable(),
+  ...imageField,
   eventAt: instant.nullable(),
   eventPlace: z.string().nullable(),
   publishedAt: instant,

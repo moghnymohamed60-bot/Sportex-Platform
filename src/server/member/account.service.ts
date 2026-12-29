@@ -37,9 +37,8 @@ const settingsFields = {
 } as const;
 const contactSchema = z.object({ email: z.string().nullish(), phone: z.string().nullish() });
 
-export class AccountService implements OnApplicationBootstrap, OnApplicationShutdown {
+export class AccountService {
   private readonly logger = createLogger(AccountService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: Database,
@@ -53,20 +52,6 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
     private readonly auth: AuthService,
     private readonly clock: Clock,
   ) {}
-
-  onApplicationBootstrap() {
-    const run = () =>
-      this.anonymiseDue().catch((error: unknown) =>
-        this.logger.error('Removing deleted accounts failed', (error as Error).stack),
-      );
-    this.timer = setInterval(run, HOUR);
-    this.timer.unref();
-    void run();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
 
   async profile(actor: Actor): Promise<Profile> {
     const now = this.clock.now();
