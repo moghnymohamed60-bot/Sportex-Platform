@@ -1,7 +1,7 @@
 import { ageOn, shortTeamName, type TeamRef } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
-import type { FamilyRelation, Member, Prisma } from '../generated/db/client';
+import type { FamilyRelation, Member, Prisma } from '../../generated/mysql/client';
 import { Database } from '../db/database';
 
 const teamInclude = { team: { include: { sport: true } } } as const;

@@ -36,16 +36,14 @@ export class MockPaymentProvider extends PaymentProvider {
 
   constructor(
     private readonly secret: string,
-    private readonly apiUrl: string,
+    private readonly appUrl: string,
   ) {
     super();
   }
 
-  async start({ reference, returnUrl }: PaymentRequest): Promise<OpenedPayment> {
-    const to = new URL(returnUrl).searchParams.get('to') ?? 'app';
-    const query = new URLSearchParams({ to, key: this.sign(reference) });
+  async start({ reference }: PaymentRequest): Promise<OpenedPayment> {
     return {
-      checkoutUrl: `${this.apiUrl}/api/v1/payments/demo/${reference}?${query}`,
+      checkoutUrl: `${this.appUrl}/demo-payment/${reference}?key=${this.sign(reference)}`,
       order: `demo-${reference}`,
     };
   }

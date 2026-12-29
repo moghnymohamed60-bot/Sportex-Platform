@@ -11,7 +11,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
-import type { Payment, Prisma } from '../generated/db/client';
+import type { Payment, Prisma } from '../../generated/mysql/client';
 import { isoDay, MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
@@ -198,7 +198,7 @@ export class MembershipService implements PaidHandler, OnModuleInit {
       if (!same?.renewalId) throw error;
       return this.get(actor, same.renewalId);
     }
-    return this.start(actor, payment, input.returnTo);
+    return this.start(actor, payment);
   }
 
   /** Another try to pay, or another way to pay. */
@@ -212,7 +212,7 @@ export class MembershipService implements PaidHandler, OnModuleInit {
     const payment = await this.prisma.unscoped.$transaction((tx) =>
       this.addPayment(tx, renewal, input.method, idempotencyKey),
     );
-    return this.start(actor, payment, input.returnTo);
+    return this.start(actor, payment);
   }
 
   async get(actor: Actor, id: string): Promise<Renewal> {
@@ -358,9 +358,9 @@ export class MembershipService implements PaidHandler, OnModuleInit {
     });
   }
 
-  private async start(actor: Actor, payment: Payment, returnTo: 'app' | 'web') {
+  private async start(actor: Actor, payment: Payment) {
     if (payment.method !== 'AT_CLUB') {
-      await this.payments.open(payment, await this.context.customer(actor), returnTo);
+      await this.payments.open(payment, await this.context.customer(actor));
     }
     return this.get(actor, payment.renewalId as string);
   }

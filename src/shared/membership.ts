@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paymentAttemptSchema, returnToSchema } from './booking';
+import { paymentAttemptSchema } from './booking';
 import { photoTypes } from './member';
 import { reviewStatuses } from './sports';
 import { addDays } from '../lib/time';
@@ -95,9 +95,8 @@ export const createRenewalSchema = z.object({
       message: 'Each person can be renewed once.',
     }),
   method: z.enum(renewalMethods),
-  returnTo: returnToSchema.default('app'),
 });
-export const payRenewalSchema = createRenewalSchema.pick({ method: true, returnTo: true });
+export const payRenewalSchema = createRenewalSchema.pick({ method: true });
 
 export const renewalSchema = z.object({
   id: z.string(),

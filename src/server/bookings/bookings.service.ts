@@ -21,7 +21,7 @@ import {
   type Court as CourtRow,
   type CourtOpeningHour,
   type Payment,
-} from '../generated/db/client';
+} from '../../generated/mysql/client';
 import { MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
@@ -194,7 +194,7 @@ export class BookingsService
       if (same?.bookingId) return this.get(actor, same.bookingId);
       throw new AppError('SLOT_TAKEN', 'Somebody has just booked this time.');
     }
-    await this.open(actor, payment, input.returnTo);
+    await this.open(actor, payment);
     return this.get(actor, payment.bookingId as string);
   }
 
@@ -221,7 +221,7 @@ export class BookingsService
       input.method,
       idempotencyKey,
     );
-    await this.open(actor, payment, input.returnTo);
+    await this.open(actor, payment);
     return this.get(actor, id);
   }
 
@@ -431,8 +431,8 @@ export class BookingsService
     });
   }
 
-  private async open(actor: Actor, payment: Payment, returnTo: 'app' | 'web') {
-    await this.payments.open(payment, await this.context.customer(actor), returnTo);
+  private async open(actor: Actor, payment: Payment) {
+    await this.payments.open(payment, await this.context.customer(actor));
   }
 
   /** The hours each day is open, without the ones that have passed. */

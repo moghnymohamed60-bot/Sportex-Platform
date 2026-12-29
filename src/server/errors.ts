@@ -32,13 +32,21 @@ const statusByCode: Record<ErrorCode, number> = {
   INTERNAL: 500,
 };
 
-export class AppError extends HttpException {
+/** An error that the person may see. Anything else becomes "Something went wrong". */
+export class AppError extends Error {
+  readonly status: number;
+
   constructor(
     readonly code: ErrorCode,
     message: string,
-    fields?: Record<string, string>,
+    readonly fields?: Record<string, string>,
   ) {
-    const body: ApiErrorBody = fields ? { code, message, fields } : { code, message };
-    super(body, statusByCode[code]);
+    super(message);
+    this.status = statusByCode[code];
+  }
+
+  body(): ApiErrorBody {
+    const { code, message, fields } = this;
+    return fields ? { code, message, fields } : { code, message };
   }
 }

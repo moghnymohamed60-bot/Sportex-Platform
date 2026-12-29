@@ -15,7 +15,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
-import type { FamilyRelation, Member, Prisma, Sport, Team } from '../generated/db/client';
+import type { FamilyRelation, Member, Prisma, Sport, Team } from '../../generated/mysql/client';
 import { isoDay, MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';

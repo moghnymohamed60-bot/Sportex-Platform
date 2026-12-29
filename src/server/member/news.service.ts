@@ -2,7 +2,7 @@ import type { Announcement, AnnouncementPage, NotificationPage, PageQuery } from
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
-import type { Announcement as AnnouncementRow } from '../generated/db/client';
+import type { Announcement as AnnouncementRow } from '../../generated/mysql/client';
 import { Database } from '../db/database';
 import { StorageService } from '../storage/storage.service';
 

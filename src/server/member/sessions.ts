@@ -1,5 +1,5 @@
 import { addDays, shortTeamName, zonedToUtc, type Session } from '@/shared';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import type { ClubClient } from '../db/for-club';
 
 /** Sessions that start on the club's calendar days `from` up to and including `to`. */

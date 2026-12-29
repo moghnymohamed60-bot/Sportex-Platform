@@ -18,7 +18,7 @@ import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub, nextReference } from '../db/numbering';
 import { FileScanner, hasType } from '../documents/file-scanner';
-import type { Document, Member, Prisma } from '../generated/db/client';
+import type { Document, Member, Prisma } from '../../generated/mysql/client';
 import { isoDay, MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';

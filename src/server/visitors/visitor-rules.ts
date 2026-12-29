@@ -1,6 +1,6 @@
 import type { ErrorCode, VisitStatus } from '@/shared';
 import { addDays } from '@/shared';
-import type { VisitorInviteStatus } from '../generated/db/client';
+import type { VisitorInviteStatus } from '../../generated/mysql/client';
 
 /** A day that went by without a visit ends the invitation. */
 export function visitStatus(

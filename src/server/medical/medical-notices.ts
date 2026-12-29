@@ -1,6 +1,6 @@
 import { ageOn, todayIn } from '@/shared';
 import { Clock } from '../clock';
-import type { NotificationType } from '../generated/db/client';
+import type { NotificationType } from '../../generated/mysql/client';
 import { isoDay } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';

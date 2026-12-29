@@ -10,7 +10,7 @@ import {
   todayIn,
 } from '@/shared';
 import type { Actor } from '../auth/actor';
-import type { Prisma, RecoveryPlan } from '../generated/db/client';
+import type { Prisma, RecoveryPlan } from '../../generated/mysql/client';
 import { isoDay } from '../member/member-context';
 
 const teamName = { include: { sport: true } } as const;

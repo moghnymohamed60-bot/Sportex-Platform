@@ -161,11 +161,10 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
         where: { id: userId },
         data: { deletedAt: now, deletionDueAt: new Date(now.getTime() + GRACE) },
       });
-      await tx.refreshToken.updateMany({
+      await tx.webSession.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: now },
       });
-      await tx.pushToken.deleteMany({ where: { userId } });
       const waiting = { member: { userId }, status: 'PENDING' as const };
       await tx.teamRegistration.updateMany({ where: waiting, data: { status: 'CANCELLED' } });
       await tx.membershipSwitchRequest.updateMany({
@@ -251,7 +250,7 @@ export class AccountService implements OnApplicationBootstrap, OnApplicationShut
         await tx.notification.deleteMany({ where: { userId: id } });
         await tx.otpCode.deleteMany({ where: { userId: id } });
         await tx.passwordReset.deleteMany({ where: { userId: id } });
-        await tx.refreshToken.deleteMany({ where: { userId: id } });
+        await tx.webSession.deleteMany({ where: { userId: id } });
         await tx.user.update({
           where: { id },
           data: {

@@ -20,7 +20,7 @@ import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub, nextReference } from '../db/numbering';
 import type { Config } from '../config';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import { isoDay, MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';

@@ -14,7 +14,7 @@ import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub, nextReference } from '../db/numbering';
-import type { Member, Payment, Prisma, Trip as TripRow } from '../generated/db/client';
+import type { Member, Payment, Prisma, Trip as TripRow } from '../../generated/mysql/client';
 import { MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
@@ -209,7 +209,7 @@ export class TripsService
         isNew: true,
       };
     });
-    if (isNew) await this.open(actor, payment, input.returnTo);
+    if (isNew) await this.open(actor, payment);
     return this.get(actor, payment.tripBookingId as string);
   }
 
@@ -236,7 +236,7 @@ export class TripsService
       input.method,
       idempotencyKey,
     );
-    await this.open(actor, payment, input.returnTo);
+    await this.open(actor, payment);
     return this.get(actor, id);
   }
 
@@ -444,8 +444,8 @@ export class TripsService
     });
   }
 
-  private async open(actor: Actor, payment: Payment, returnTo: 'app' | 'web') {
-    await this.payments.open(payment, await this.context.customer(actor), returnTo);
+  private async open(actor: Actor, payment: Payment) {
+    await this.payments.open(payment, await this.context.customer(actor));
   }
 
   private async openTrip(db: Awaited<ReturnType<MemberContext['load']>>['db'], id: string) {

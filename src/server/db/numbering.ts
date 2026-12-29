@@ -1,4 +1,4 @@
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 
 /** One booking or request at a time in a club, so that numbers and seats are not given twice. */
 export async function lockClub(tx: Prisma.TransactionClient, clubId: string) {

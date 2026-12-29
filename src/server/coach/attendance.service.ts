@@ -8,7 +8,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { lockClub } from '../db/numbering';
-import type { AttendanceStatus, Session } from '../generated/db/client';
+import type { AttendanceStatus, Session } from '../../generated/mysql/client';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';
 import { clearancesAt, CoachContext, rosterOf } from './coach-context';

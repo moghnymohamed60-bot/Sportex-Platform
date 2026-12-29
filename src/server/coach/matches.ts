@@ -1,5 +1,5 @@
 import type { LeagueRow, MatchRef } from '@/shared';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import { leagueOf, leagueTable } from '../matches/league';
 import type { ClubClient } from '../db/for-club';
 

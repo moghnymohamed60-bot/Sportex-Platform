@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paymentAttemptSchema, paymentMethods, returnToSchema } from './booking';
+import { paymentAttemptSchema, paymentMethods } from './booking';
 import { photoFields } from './member';
 
 const instant = z.string();
@@ -41,7 +41,6 @@ export const createTripBookingSchema = z.object({
   /** Member numbers. The person who books can leave themselves out. */
   passengers: z.array(z.string().trim().min(1).max(20)).min(1).max(maxPassengers),
   method: z.enum(paymentMethods),
-  returnTo: returnToSchema.default('app'),
 });
 
 export const tripBookingSchema = z.object({

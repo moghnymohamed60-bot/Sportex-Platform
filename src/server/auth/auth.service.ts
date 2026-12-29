@@ -1,25 +1,24 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   shortTeamName,
   type ChangePasswordInput,
   type LoginCodeInput,
   type LoginInput,
-  type LoginResponse,
-  type LoginResult,
   type ResetPasswordInput,
+  type Role,
   type SessionUser,
-  type Tokens,
 } from '@/shared';
 import { hash, verify } from '@node-rs/argon2';
+import type { Actor } from './actor';
 import { AppError } from '../errors';
 import type { Config } from '../config';
 import { EmailService } from '../email/email.service';
 import { Database } from '../db/database';
 import { OtpService } from './otp.service';
+import { type Device, SessionService } from './session.service';
 import { createLogger } from '../logger';
 
 const MINUTE = 60_000;
-const REFRESH_TTL = 30 * 24 * 60 * MINUTE;
 const RESET_TTL = 30 * MINUTE;
 const LOCK_TIME = 15 * MINUTE;
 const MAX_FAILED_LOGINS = 5;
@@ -29,6 +28,10 @@ const sha256 = (value: string) => createHash('sha256').update(value).digest('hex
 const newToken = () => randomBytes(32).toString('base64url');
 const fromNow = (ms: number) => new Date(Date.now() + ms);
 
+/** With two-step verification on, the password only leads to a code sent by email. */
+export type LoginOutcome =
+  { token: string; user: SessionUser } | { loginId: string; email: string };
+
 export class AuthService {
   private readonly logger = createLogger(AuthService.name);
   /** Checked when the email is unknown, so both cases take the same time. */
@@ -37,7 +40,7 @@ export class AuthService {
 
   constructor(
     prisma: Database,
-    private readonly jwt: JwtService,
+    private readonly sessions: SessionService,
     private readonly email: EmailService,
     private readonly otp: OtpService,
     private readonly config: Config,
@@ -45,7 +48,7 @@ export class AuthService {
     this.db = prisma.unscoped;
   }
 
-  async login({ email, password }: LoginInput): Promise<LoginResult> {
+  async login({ email, password }: LoginInput, device: Device): Promise<LoginOutcome> {
     const user = await this.db.user.findFirst({
       where: {
         email,
@@ -86,7 +89,7 @@ export class AuthService {
       where: { id: user.id },
       data: { failedLogins: 0, lockedUntil: null },
     });
-    if (!user.twoStep) return this.openSession(user.id);
+    if (!user.twoStep) return this.openSession(user, device);
     const loginId = await this.otp.send(
       { userId: user.id },
       {
@@ -99,7 +102,7 @@ export class AuthService {
     return { loginId, email: user.email };
   }
 
-  async loginCode({ loginId, code }: LoginCodeInput): Promise<LoginResponse> {
+  async loginCode({ loginId, code }: LoginCodeInput, device: Device) {
     const otp = await this.otp.check(loginId, 'LOGIN', code);
     const user = await this.db.user.findFirst({
       where: {
@@ -111,17 +114,17 @@ export class AuthService {
     });
     if (!user) throw this.wrongLogin();
     await this.otp.consume(otp.id);
-    return this.openSession(user.id);
+    return this.openSession(user, device);
   }
 
-  /** Ends every other login. The caller gets new tokens and stays logged in. */
-  async changePassword(userId: string, input: ChangePasswordInput): Promise<Tokens> {
+  /** Ends every login. The caller gets a new token and stays logged in. */
+  async changePassword({ userId, role }: Actor, input: ChangePasswordInput, device: Device) {
     await this.confirmPassword(userId, input.currentPassword);
     const passwordHash = await hash(input.password);
     const now = new Date();
     await this.db.$transaction([
       this.db.user.update({ where: { id: userId }, data: { passwordHash } }),
-      this.db.refreshToken.updateMany({
+      this.db.webSession.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: now },
       }),
@@ -134,7 +137,7 @@ export class AuthService {
         data: { consumedAt: now },
       }),
     ]);
-    return this.issueTokens(userId, randomUUID());
+    return this.sessions.open({ id: userId, role }, device);
   }
 
   /** For a person who is logged in and about to do something that needs the password again. */
@@ -145,32 +148,6 @@ export class AuthService {
         password: 'That password is not right.',
       });
     }
-  }
-
-  async refresh(refreshToken: string): Promise<Tokens> {
-    const tokenHash = sha256(refreshToken);
-    const { count } = await this.db.refreshToken.updateMany({
-      where: { tokenHash, revokedAt: null, expiresAt: { gt: new Date() } },
-      data: { revokedAt: new Date() },
-    });
-    const token = await this.db.refreshToken.findUnique({
-      where: { tokenHash },
-      include: { user: { include: { club: true } } },
-    });
-    const { user } = token ?? {};
-    const allowed = user?.status === 'ACTIVE' && !user.deletedAt && user.club.isActive;
-    if (count === 1 && token && allowed) return this.issueTokens(token.userId, token.familyId);
-
-    // A token that was already used may have been stolen, so every token of that login ends.
-    if (token) await this.revokeFamily(token.familyId);
-    throw new AppError('UNAUTHENTICATED', 'Please log in again.');
-  }
-
-  async logout(refreshToken: string) {
-    const token = await this.db.refreshToken.findUnique({
-      where: { tokenHash: sha256(refreshToken) },
-    });
-    if (token) await this.revokeFamily(token.familyId);
   }
 
   async me(userId: string): Promise<SessionUser> {
@@ -225,14 +202,12 @@ export class AuthService {
     await this.db.passwordReset.create({
       data: { userId: user.id, tokenHash: sha256(token), expiresAt: fromNow(RESET_TTL) },
     });
-    const inApp = user.role === 'MEMBER' || user.role === 'COACH';
-    const site = inApp ? this.config.APP_URL : this.config.APP_URL;
     await this.email.send({
       to: user.email,
       subject: 'Reset your Sportex password',
       text: [
         'We received a request to reset your Sportex password.',
-        `Open this link to choose a new one: ${site}/reset-password?token=${token}`,
+        `Open this link to choose a new one: ${this.config.APP_URL}/reset-password?token=${token}`,
         'The link works once and expires in 30 minutes. If you did not ask for this, ignore this email.',
       ].join('\n\n'),
     });
@@ -269,32 +244,16 @@ export class AuthService {
         where: { userId, usedAt: null },
         data: { usedAt: now },
       });
-      await tx.refreshToken.updateMany({
+      await tx.webSession.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: now },
       });
     });
   }
 
-  private async openSession(userId: string): Promise<LoginResponse> {
-    await this.db.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
-    const tokens = await this.issueTokens(userId, randomUUID());
-    return { ...tokens, user: await this.me(userId) };
-  }
-
-  private async issueTokens(userId: string, familyId: string): Promise<Tokens> {
-    const refreshToken = newToken();
-    await this.db.refreshToken.create({
-      data: { userId, familyId, tokenHash: sha256(refreshToken), expiresAt: fromNow(REFRESH_TTL) },
-    });
-    return { accessToken: await this.jwt.signAsync({ sub: userId }), refreshToken };
-  }
-
-  private async revokeFamily(familyId: string) {
-    await this.db.refreshToken.updateMany({
-      where: { familyId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+  private async openSession(user: { id: string; role: Role }, device: Device) {
+    await this.db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    return { token: await this.sessions.open(user, device), user: await this.me(user.id) };
   }
 
   private wrongLogin() {

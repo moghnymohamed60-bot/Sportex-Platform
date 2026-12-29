@@ -14,7 +14,7 @@ import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub } from '../db/numbering';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import { NewsService } from '../member/news.service';
 import { NotifierService } from '../notifications/notifier.service';
 import { isTaken } from '../db/is-taken';

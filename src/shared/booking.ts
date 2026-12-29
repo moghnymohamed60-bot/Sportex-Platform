@@ -53,18 +53,15 @@ export const courtTimesSchema = z.object({
 });
 
 /** Where the payment page sends the person back to. */
-export const returnToSchema = z.enum(['app', 'web']);
 
 export const createBookingSchema = z.object({
   courtId: z.string().min(1).max(36),
   hours: z.array(z.iso.datetime()).min(1).max(12),
   method: z.enum(paymentMethods),
   openSpots: z.number().int().min(0).max(30).default(0),
-  returnTo: returnToSchema.default('app'),
 });
 export const payBookingSchema = z.object({
   method: z.enum(paymentMethods),
-  returnTo: returnToSchema.default('app'),
 });
 
 /** One try to pay. */
@@ -131,11 +128,6 @@ export const paymentSummarySchema = z.object({
 });
 export const paymentQuerySchema = pageQuerySchema;
 
-export const pushTokenSchema = z.object({
-  token: z.string().regex(/^Expo(nent)?PushToken\[[^\]]+\]$/),
-  platform: z.enum(['ios', 'android']),
-});
-
 /**
  * The deposit comes back when a booking is cancelled within 10 minutes of paying,
  * or at least 24 hours before it starts.
@@ -158,4 +150,3 @@ export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentPage = z.infer<typeof paymentPageSchema>;
 export type PaymentSummary = z.infer<typeof paymentSummarySchema>;
 export type PaymentPurpose = (typeof paymentPurposes)[number];
-export type PushTokenInput = z.infer<typeof pushTokenSchema>;

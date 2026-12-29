@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '../generated/db/client';
+import type { PaymentMethod } from '../../generated/mysql/client';
 
 export type PaymentFailure = 'CARD_INVALID' | 'PAYMENT_FAILED';
 

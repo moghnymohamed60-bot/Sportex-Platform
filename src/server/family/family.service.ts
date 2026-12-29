@@ -12,7 +12,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
-import type { Member } from '../generated/db/client';
+import type { Member } from '../../generated/mysql/client';
 import { isoDay, MemberContext, teamRef } from '../member/member-context';
 import { nextSessions } from '../member/sessions';
 import { NotifierService } from '../notifications/notifier.service';

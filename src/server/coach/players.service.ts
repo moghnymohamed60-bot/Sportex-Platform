@@ -14,7 +14,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { lockClub } from '../db/numbering';
-import type { PlayerStat } from '../generated/db/client';
+import type { PlayerStat } from '../../generated/mysql/client';
 import { PLAYED } from '../matches/league';
 import { averageRatingOf, COUNTED, percentOf } from '../member/player-numbers';
 import { NotifierService } from '../notifications/notifier.service';

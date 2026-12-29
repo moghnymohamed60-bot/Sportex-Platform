@@ -12,7 +12,7 @@ import {
 import type { Actor } from '../auth/actor';
 import { Clock } from '../clock';
 import type { Config } from '../config';
-import type { Payment, PaymentPurpose, Prisma } from '../generated/db/client';
+import type { Payment, PaymentPurpose, Prisma } from '../../generated/mysql/client';
 import { MemberContext } from '../member/member-context';
 import { isTaken } from '../db/is-taken';
 import { Database } from '../db/database';
@@ -29,7 +29,7 @@ export interface PaidHandler {
   afterPaid?(payment: Payment, accepted: boolean): Promise<void>;
 }
 
-/** Where the app goes after the payment page, and what it needs to know there. */
+/** Where the browser goes after the payment page, and what it needs to know there. */
 export const returnQuery = (payment: Payment): Record<string, string> =>
   payment.renewalId
     ? { renewal: payment.renewalId }
@@ -56,10 +56,9 @@ const REFUND_RETRY = 5 * MINUTE;
 
 class Unusable extends Error {}
 
-export class PaymentsService implements OnApplicationBootstrap, OnApplicationShutdown {
+export class PaymentsService {
   private readonly logger = createLogger(PaymentsService.name);
   private readonly handlers = new Map<PaymentPurpose, PaidHandler>();
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly config: Config,
@@ -69,31 +68,14 @@ export class PaymentsService implements OnApplicationBootstrap, OnApplicationShu
     private readonly clock: Clock,
   ) {}
 
-  onApplicationBootstrap() {
-    this.timer = setInterval(() => {
-      this.refundDue().catch((error: unknown) =>
-        this.logger.error('Sending refunds failed', (error as Error).stack),
-      );
-    }, REFUND_RETRY);
-    this.timer.unref();
-  }
-
-  onApplicationShutdown() {
-    clearInterval(this.timer);
-  }
-
   handle(purpose: PaymentPurpose, handler: PaidHandler) {
     this.handlers.set(purpose, handler);
   }
 
   /** Opens the provider's page. The payment row must be saved already. */
-  async open(
-    payment: Payment,
-    customer: PaymentRequest['customer'],
-    returnTo: 'app' | 'web',
-  ): Promise<void> {
+  async open(payment: Payment, customer: PaymentRequest['customer']): Promise<void> {
     const api = `${this.config.APP_URL}/api/v1/payments`;
-    const query = new URLSearchParams({ to: returnTo, ...returnQuery(payment) });
+    const query = new URLSearchParams(returnQuery(payment));
     try {
       const { checkoutUrl, order } = await this.provider.start({
         reference: payment.id,

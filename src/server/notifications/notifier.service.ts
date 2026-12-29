@@ -1,9 +1,6 @@
-import type { PushTokenInput } from '@/shared';
-import type { Actor } from '../auth/actor';
 import { Clock } from '../clock';
-import type { NotificationType } from '../generated/db/client';
+import type { NotificationType } from '../../generated/mysql/client';
 import { Database } from '../db/database';
-import { type PushMessage, PushService } from './push.service';
 import { createLogger } from '../logger';
 
 export interface Notice {
@@ -15,7 +12,7 @@ export interface Notice {
   deepLink?: string;
 }
 
-/** The setting that turns the phone alert off. The list in the app always gets the notice. */
+/** People can turn these off in Settings. The rest always arrives. */
 const settingFor = {
   TRAINING: 'notifyTraining',
   MATCH: 'notifyTraining',
@@ -23,13 +20,12 @@ const settingFor = {
   PAYMENT: 'notifyPayments',
 } as const satisfies Partial<Record<NotificationType, string>>;
 
-/** Adds a notice to the person's list and sends it to their phones. */
+/** Adds notices to people's lists. */
 export class NotifierService {
   private readonly logger = createLogger(NotifierService.name);
 
   constructor(
     private readonly prisma: Database,
-    private readonly push: PushService,
     private readonly clock: Clock,
   ) {}
 

@@ -16,7 +16,7 @@ import { clearancesAt } from '../coach/coach-context';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
 import { lockClub } from '../db/numbering';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import { Database } from '../db/database';
 import { MedicalNotices } from './medical-notices';
 import {

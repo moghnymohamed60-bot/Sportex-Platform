@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/db/client';
+import { Prisma } from '../../generated/mysql/client';
 
 /** Two people asked for the same hour, or for overlapping hours, at the same moment. */
 export const isTaken = (error: unknown) =>

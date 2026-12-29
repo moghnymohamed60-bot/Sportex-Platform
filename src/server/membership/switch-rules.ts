@@ -1,5 +1,5 @@
 import { ageOn, mainMemberAge, type SwitchRequest } from '@/shared';
-import type { Document, Member, MembershipSwitchRequest } from '../generated/db/client';
+import type { Document, Member, MembershipSwitchRequest } from '../../generated/mysql/client';
 import { isoDay } from '../member/member-context';
 
 export type SwitchRow = MembershipSwitchRequest & { documents: Document[] };

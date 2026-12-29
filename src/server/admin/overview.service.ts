@@ -8,7 +8,7 @@ import {
 } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { Clock } from '../clock';
-import type { Prisma } from '../generated/db/client';
+import type { Prisma } from '../../generated/mysql/client';
 import { isoDay } from '../member/member-context';
 import { Database } from '../db/database';
 import { visitLabel } from '../visitors/visitors.service';

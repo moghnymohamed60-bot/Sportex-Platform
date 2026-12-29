@@ -1,4 +1,4 @@
-import type { Match } from '../generated/db/client';
+import type { Match } from '../../generated/mysql/client';
 import type { ClubClient } from '../db/for-club';
 import { computeStandings, type PlayedMatch } from './standings';
 

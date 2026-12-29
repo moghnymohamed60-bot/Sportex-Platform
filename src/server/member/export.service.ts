@@ -2,7 +2,7 @@ import { ageOn, type MyData, todayIn } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { AuthService } from '../auth/auth.service';
 import { Clock } from '../clock';
-import type { Member } from '../generated/db/client';
+import type { Member } from '../../generated/mysql/client';
 import { logRead, planView } from '../medical/medical-views';
 import type { ClubClient } from '../db/for-club';
 import { Database } from '../db/database';
