@@ -2,19 +2,12 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
+import { HOME } from '@/lib/areas';
 import type { Role } from '@/shared';
 import { services } from './app';
 import type { Actor } from './auth/actor';
 import { cookieName } from './auth/cookie';
 import { AppError } from './errors';
-
-export const HOME: Record<Role, string> = {
-  MEMBER: '/home',
-  COACH: '/coach',
-  ADMIN: '/admin',
-  DOCTOR: '/doctor',
-  GATE: '/gate',
-};
 
 /** Who opened this page, or null. Asked once for each request. */
 export const viewer = cache(async (): Promise<Actor | null> => {

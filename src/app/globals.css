@@ -19,9 +19,17 @@
   --color-red: #b42318;
   --color-red-tint: #fdecea;
   --color-border: #dde4ea;
+  --color-amber: #7a4b00;
+  --color-amber-tint: #fff3d6;
+  /* Staff header and menu, on navy. */
+  --color-night: #0b1222;
+  --color-navy-soft: #16213b;
+  --color-navy-line: #2f4572;
+  --color-mist: #c3cee0;
   --font-sans: var(--font-cairo), system-ui, sans-serif;
   --radius-card: 16px;
   --shadow-card: 0 2px 8px rgb(16 24 45 / 0.06);
+  --shadow-dialog: 0 16px 48px rgb(16 24 45 / 0.25);
 }
 
 @layer base {
@@ -30,5 +38,29 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-blue;
+  }
+  .on-navy :focus-visible {
+    @apply outline-lime;
+  }
+  button:not(:disabled),
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(16 24 45 / 0.5);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes splash {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
   }
 }

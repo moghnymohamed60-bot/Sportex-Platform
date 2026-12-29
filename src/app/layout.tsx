@@ -3,6 +3,7 @@ import { Cairo } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { ToastProvider } from '@/components/ui/toast';
 import './globals.css';
 
 const cairo = Cairo({ subsets: ['latin', 'arabic'], variable: '--font-cairo' });
@@ -22,7 +23,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={cairo.variable}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,23 +1,30 @@
 import { getTranslations } from 'next-intl/server';
-import { connection } from 'next/server';
-import { prismaClient } from '@/server/db';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { Logo } from '@/components/ui/logo';
+import { HOME } from '@/lib/areas';
+import { viewer } from '@/server/page';
+import { ToLogin } from '@/components/entry/to-login';
 
-/** Phase 1 only: shows that the app reads the database. The splash and login replace it. */
-export default async function StartPage() {
-  await connection();
-  const t = await getTranslations();
-  const [members, courts, trips] = await Promise.all([
-    prismaClient().member.count(),
-    prismaClient().court.count(),
-    prismaClient().trip.count(),
-  ]);
+/** The splash. Somebody who is logged in goes straight to their own area. */
+export default async function SplashPage() {
+  const actor = await viewer();
+  if (actor) redirect(HOME[actor.role]);
+  const t = await getTranslations('entry');
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-3 px-6">
-      <h1 className="text-4xl font-bold">{t('app.name')}</h1>
-      <p className="text-xl">{t('app.slogan')}</p>
-      <p className="rounded-card border border-border bg-white p-5 text-steel shadow-card">
-        {members ? t('start.status', { members, courts, trips }) : t('start.empty')}
-      </p>
+    <main className="on-navy grid min-h-dvh place-items-center bg-navy px-6 text-white">
+      <div className="flex flex-col items-center gap-10">
+        <h1 className="animate-[splash_0.8s_ease-out]">
+          <Logo on="navy" tagline className="text-5xl sm:text-7xl" />
+        </h1>
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center px-4 font-bold text-lime underline-offset-4 hover:underline"
+        >
+          {t('enter')}
+        </Link>
+      </div>
+      <ToLogin />
     </main>
   );
 }
