@@ -437,11 +437,12 @@ export class TripsService implements PaidHandler {
 
   private async seatsLeft(tx: Tx, trip: TripRow) {
     // A locking read sees bookings that were saved after this transaction began.
-    // MariaDB has no FOR SHARE. MySQL knows this older form as well.
-    const [row] = await tx.$queryRaw<{ taken: unknown }[]>`
-      SELECT COALESCE(SUM(people), 0) AS taken FROM trip_bookings
-      WHERE trip_id = ${trip.id} AND status IN ('PENDING_PAYMENT', 'CONFIRMED') LOCK IN SHARE MODE`;
-    return trip.capacity - Number(row?.taken ?? 0);
+    // MariaDB has no FOR SHARE, and PostgreSQL cannot lock the rows behind a SUM.
+    const rows = await tx.$queryRaw<{ people: number }[]>`
+      SELECT people FROM trip_bookings
+      WHERE trip_id = ${trip.id} AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
+      ORDER BY id FOR UPDATE`;
+    return rows.reduce((left, { people }) => left - people, trip.capacity);
   }
 
   /** The trips on which this member has a confirmed seat. */

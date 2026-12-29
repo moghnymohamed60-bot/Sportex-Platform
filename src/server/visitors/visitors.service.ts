@@ -398,7 +398,7 @@ export class VisitorsService {
     const code = pass ? this.code(pass.id, visible.visitDate) : null;
     return {
       ...visible,
-      pass: code ? { code, shareUrl: `${this.config.APP_URL}/api/v1/visitor-pass/${code}` } : null,
+      pass: code ? { code, shareUrl: `${this.config.APP_URL}/visitor-pass/${code}` } : null,
     };
   }
 

@@ -104,6 +104,54 @@ export async function drop(url: string) {
   });
 }
 
+/** Tests: a copy of a migrated, empty database. Its name keeps the _test ending. */
+export async function copy(url: string, id: string): Promise<string> {
+  const source = nameOf(url);
+  const target = new URL(url);
+  target.pathname = `/${source}_${id}_test`;
+  const name = nameOf(target.href);
+  if (engineOf(url) === 'postgresql') {
+    await onServer(url, async (query) => {
+      await query(`CREATE DATABASE "${name}" TEMPLATE "${source}"`);
+    });
+    return target.href;
+  }
+  await create(target.href);
+  await onServer(url, async (query) => {
+    const tables = (await query(
+      `SELECT table_name AS name FROM information_schema.tables WHERE table_schema = '${source}'`,
+    )) as { name: string }[];
+    const statements: string[] = [];
+    for (const table of tables) {
+      const rows = await query(`SHOW CREATE TABLE \`${source}\`.\`${table.name}\``);
+      statements.push((rows as { 'Create Table': string }[])[0]?.['Create Table'] ?? '');
+    }
+    await query(`USE \`${name}\``);
+    // The tables point at each other, so there is no order in which every one can be created.
+    await query('SET FOREIGN_KEY_CHECKS = 0');
+    for (const statement of statements) await query(statement);
+  });
+  return target.href;
+}
+
+/** Tests: removes the copies of this test database, also those of a run that was stopped. */
+export async function dropCopies(url: string) {
+  const source = nameOf(url);
+  if (!source.endsWith('_test')) throw new Error(`Refusing to drop copies of ${source}`);
+  const mysql = engineOf(url) === 'mysql';
+  const mine = new RegExp(`^${source}_\\d+_\\d+_test$`);
+  await onServer(url, async (query) => {
+    const all = (await query(
+      mysql
+        ? 'SELECT schema_name AS name FROM information_schema.schemata'
+        : 'SELECT datname AS name FROM pg_database',
+    )) as { name: string }[];
+    for (const { name } of all.filter((database) => mine.test(database.name))) {
+      await query(mysql ? `DROP DATABASE \`${name}\`` : `DROP DATABASE "${name}" WITH (FORCE)`);
+    }
+  });
+}
+
 export async function migrate(url: string) {
   if (engineOf(url) === 'postgresql') writePostgresSchema();
   await prisma(['migrate', 'deploy'], { DATABASE_URL: url });

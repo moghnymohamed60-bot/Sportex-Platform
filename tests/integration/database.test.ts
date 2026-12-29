@@ -1,16 +1,18 @@
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { verify } from '@node-rs/argon2';
+import { seedDemo } from '../../prisma/seed/seed.ts';
 import { zonedToUtc } from '../../src/lib/time.ts';
 import { createPrismaClient } from '../../src/server/db/client.ts';
 import { forClub, type ClubClient } from '../../src/server/db/for-club.ts';
 import { computeStandings, type PlayedMatch } from '../../src/server/matches/standings.ts';
 
-const prisma = createPrismaClient(inject('databaseUrl'));
+const prisma = createPrismaClient(process.env.DATABASE_URL as string);
 let gezira: ClubClient;
 let other: ClubClient;
 let otherId: string;
 
 beforeAll(async () => {
+  await seedDemo(prisma, 'Sportex#2026');
   const club = await prisma.club.findUniqueOrThrow({ where: { slug: 'gezira' } });
   const second = await prisma.club.create({ data: { name: 'Other club', slug: 'other' } });
   otherId = second.id;

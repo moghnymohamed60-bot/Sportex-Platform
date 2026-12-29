@@ -1,15 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
-import { systemDb } from '@/server/db';
+import { prismaClient } from '@/server/db';
 
 /** Phase 1 only: shows that the app reads the database. The splash and login replace it. */
 export default async function StartPage() {
   await connection();
   const t = await getTranslations();
   const [members, courts, trips] = await Promise.all([
-    systemDb().member.count(),
-    systemDb().court.count(),
-    systemDb().trip.count(),
+    prismaClient().member.count(),
+    prismaClient().court.count(),
+    prismaClient().trip.count(),
   ]);
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-3 px-6">

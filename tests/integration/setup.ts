@@ -1,7 +1,5 @@
 import type { TestProject } from 'vitest/node';
-import { seedDemo } from '../../prisma/seed/seed.ts';
-import { create, drop, migrate } from '../../scripts/db.ts';
-import { createPrismaClient } from '../../src/server/db/client.ts';
+import { create, drop, dropCopies, migrate } from '../../scripts/db.ts';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -9,13 +7,15 @@ declare module 'vitest' {
   }
 }
 
-/** A fresh database with the demo club for each run. `drop` refuses names without _test. */
+/** A new, empty database for each run. Every test file copies it (see database-per-file.ts). */
 export default async function setup(project: TestProject) {
   const url = project.getProvidedContext().databaseUrl;
-  await drop(url);
+  const clean = async () => {
+    await dropCopies(url);
+    await drop(url);
+  };
+  await clean();
   await create(url);
   await migrate(url);
-  const prisma = createPrismaClient(url);
-  await seedDemo(prisma, 'Sportex#2026').finally(() => prisma.$disconnect());
-  return () => drop(url);
+  return clean;
 }

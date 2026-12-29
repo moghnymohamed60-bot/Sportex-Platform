@@ -15,6 +15,12 @@ const lifetime = (role: Role) => (role === 'MEMBER' ? 30 * 24 * HOUR : 12 * HOUR
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
+/** What the login cookie needs. */
+export interface OpenedSession {
+  token: string;
+  expiresAt: Date;
+}
+
 export interface Device {
   ip: string;
   userAgent: string;
@@ -28,19 +34,19 @@ export class SessionService {
     this.db = database.unscoped;
   }
 
-  /** Returns the token for the cookie. */
-  async open(user: { id: string; role: Role }, device: Device): Promise<string> {
+  async open(user: { id: string; role: Role }, device: Device): Promise<OpenedSession> {
     const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + lifetime(user.role));
     await this.db.webSession.create({
       data: {
         userId: user.id,
         tokenHash: sha256(token),
-        expiresAt: new Date(Date.now() + lifetime(user.role)),
+        expiresAt,
         ip: device.ip.slice(0, 45),
         userAgent: device.userAgent.slice(0, 255),
       },
     });
-    return token;
+    return { token, expiresAt };
   }
 
   /** Who is logged in. Read each time, so a removed account or a new role takes effect at once. */
@@ -52,7 +58,7 @@ export class SessionService {
   }
 
   /** A new token when it is time for one, otherwise null. */
-  async rotate(token: string): Promise<{ token: string; expiresAt: Date } | null> {
+  async rotate(token: string): Promise<OpenedSession | null> {
     const session = await this.find(token);
     const now = new Date();
     if (!session || now.getTime() - session.rotatedAt.getTime() < ROTATE_AFTER) return null;

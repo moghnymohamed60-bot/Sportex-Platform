@@ -15,7 +15,7 @@ import type { Config } from '../config';
 import { EmailService } from '../email/email.service';
 import { Database } from '../db/database';
 import { OtpService } from './otp.service';
-import { type Device, SessionService } from './session.service';
+import { type Device, type OpenedSession, SessionService } from './session.service';
 import { createLogger } from '../logger';
 
 const MINUTE = 60_000;
@@ -30,7 +30,7 @@ const fromNow = (ms: number) => new Date(Date.now() + ms);
 
 /** With two-step verification on, the password only leads to a code sent by email. */
 export type LoginOutcome =
-  { token: string; user: SessionUser } | { loginId: string; email: string };
+  { session: OpenedSession; user: SessionUser } | { loginId: string; email: string };
 
 export class AuthService {
   private readonly logger = createLogger(AuthService.name);
@@ -253,7 +253,7 @@ export class AuthService {
 
   private async openSession(user: { id: string; role: Role }, device: Device) {
     await this.db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-    return { token: await this.sessions.open(user, device), user: await this.me(user.id) };
+    return { session: await this.sessions.open(user, device), user: await this.me(user.id) };
   }
 
   private wrongLogin() {

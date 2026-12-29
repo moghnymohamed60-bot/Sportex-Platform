@@ -166,7 +166,11 @@ export async function seedClubOperations(tx: PrismaClient, ctx: Context) {
   const under14 = await tx.team.findFirstOrThrow({
     where: { clubId, sportId: basketball.id, name: 'Under 14' },
   });
-  await tx.team.update({ where: { id: under14.id }, data: { coachId: coach.id } });
+  // Taken on after Under 16, so that Under 16 stays the team the coach pages open with.
+  await tx.team.update({
+    where: { id: under14.id },
+    data: { coachId: coach.id, createdAt: new Date() },
+  });
   for (const [teamId, status, rows] of [
     [
       ctx.teamId,

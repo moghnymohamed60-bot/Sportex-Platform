@@ -16,6 +16,7 @@ import type { Payment, PaymentPurpose, Prisma } from '../../generated/mysql/clie
 import { MemberContext } from '../member/member-context';
 import { isTaken } from '../db/is-taken';
 import { Database } from '../db/database';
+import { MockPaymentProvider } from './mock.provider';
 import { PaymentProvider, type PaymentRequest, type PaymentResult } from './payment-provider';
 import { createLogger } from '../logger';
 
@@ -98,6 +99,17 @@ export class PaymentsService {
         data: { status: 'FAILED', failureCode: 'PAYMENT_FAILED' },
       });
     }
+  }
+
+  /** The payment behind a link to the demo page, or null when the link is wrong. */
+  async demo(id: string, key: string): Promise<Payment | null> {
+    const { provider } = this;
+    if (!(provider instanceof MockPaymentProvider) || !provider.matches(id, key)) return null;
+    return this.prisma.unscoped.payment.findFirst({ where: { id, provider: provider.name } });
+  }
+
+  returnPath(payment: Payment): string {
+    return `/api/v1/payments/return?${new URLSearchParams(returnQuery(payment))}`;
   }
 
   /** Saves a signed result. The same result can arrive more than once and in any order. */

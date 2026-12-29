@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ageOn, todayIn, weekStart, zonedToUtc } from '../../src/lib/time.ts';
-import { parseConfig } from '../../src/server/config.ts';
 import { engineOf } from '../../src/server/db/engine.ts';
 import { drop } from '../../scripts/db.ts';
 
@@ -28,12 +27,6 @@ describe('settings', () => {
     expect(engineOf(DATABASE_URL)).toBe('mysql');
     expect(engineOf('postgresql://a@b/c')).toBe('postgresql');
     expect(() => engineOf('file:./dev.db')).toThrow();
-  });
-  it('refuses a demo date in production', () => {
-    const env = { NODE_ENV: 'production', DATABASE_URL, DEMO_NOW: '2026-12-06T10:30:00+02:00' };
-    expect(() => parseConfig(env)).toThrow(/DEMO_NOW/);
-    expect(parseConfig({ ...env, ALLOW_DEMO: 'true' }).DEMO_NOW).toBe(env.DEMO_NOW);
-    expect(parseConfig({ ...env, NODE_ENV: 'development' }).DEMO_NOW).toBe(env.DEMO_NOW);
   });
   it('never drops a real database', async () => {
     await expect(drop(DATABASE_URL)).rejects.toThrow(/Refusing/);

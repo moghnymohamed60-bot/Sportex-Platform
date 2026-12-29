@@ -275,9 +275,10 @@ export class MembershipService implements PaidHandler {
     const today = todayIn(renewal.club.timezone, this.clock.now());
     const orders = [];
     for (const membership of renewal.memberships) {
-      const periods = await tx.$queryRaw<{ startsOn: Date; endsOn: Date }[]>`
-        SELECT starts_on AS startsOn, ends_on AS endsOn FROM memberships
+      const rows = await tx.$queryRaw<{ starts_on: Date; ends_on: Date }[]>`
+        SELECT starts_on, ends_on FROM memberships
         WHERE member_id = ${membership.memberId} AND status = 'ACTIVE' FOR UPDATE`;
+      const periods = rows.map((row) => ({ startsOn: row.starts_on, endsOn: row.ends_on }));
       const { until, ahead } = paidPeriod(periods, today);
       // Somebody else paid for this person first.
       if (ahead) return false;
