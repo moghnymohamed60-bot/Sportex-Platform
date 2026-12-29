@@ -4,6 +4,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const config: NextConfig = {
   poweredByHeader: false,
   typedRoutes: true,
+  // The widths scripts/fetch-images.ts makes. The files are served as they are.
+  images: { deviceSizes: [480, 960, 1600], imageSizes: [] },
   turbopack: { root: import.meta.dirname },
   serverExternalPackages: ['@node-rs/argon2', 'mariadb', 'pg'],
   headers: () =>

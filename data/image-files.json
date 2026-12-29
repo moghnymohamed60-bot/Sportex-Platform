@@ -1,0 +1,450 @@
+{
+  "hero-login": {
+    "key": "29966b127a146785",
+    "width": 1600,
+    "height": 900,
+    "position": "50% 64%",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoQAAkAA4BaJQBOgCBv1EqSIgAA/vaS+2mQWcS5WJnHX15dr4LPJN6b1hKKk1wQRihiAAAA"
+  },
+  "hero-login-portrait": {
+    "key": "4a17d253ab02c4be",
+    "width": 1600,
+    "height": 1999,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoQABQAPu1iqU2ppaQiMAgBMB2JYwCdACFsf2uGIpmesrlAAP7w03MFmb4o0TwxWc9yuHwU4VJxXzRMg6gq3+v69M7rYMYPPQGPL5JITWgAAA=="
+  },
+  "hero-medical-desk": {
+    "key": "62ce2d6a61300126",
+    "width": 1600,
+    "height": 686,
+    "position": "50% 56%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAcAA4BaJagCdAELf3dWUCAA/a27RcQ+NT6E19Vf5rY7SyzwYIf28Q99euaczgd8iIrZBMOK+671TDQzZQRxswgAAA=="
+  },
+  "court-padel-1": {
+    "key": "7fe6536745ad2589",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoQAAoAA4BaJbACdGuAAoF1WAAA/b3o0scrwvXfyPaTrNHTdGRVE8Z1FQFt4W5RSs6DqQI1IVPN96NVOasj6/0Q61+txgIPqFH/oat6oAA="
+  },
+  "court-padel-2": {
+    "key": "9ebebedf781e4057",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQAgCdASoQAAoAA4BaJbACdAELg+BqfOhAAP6GoYJLx/YP+701MLbixvb4zgIGb0EKsZwaCLFXxqjJk+6YiWQb2WDfoYKbUNhqWgO9UqFC9ClkO9CNQ+f8WKJ464KcMfVPsbu1A8AAAA=="
+  },
+  "court-football-5": {
+    "key": "bab2aef1aea694cb",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 63%",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAgCdASoQAAoAA4BaJagCdH8IwBb/4G30NQAA/vV/kD2i4/iVdQU+mq6moI1+eiQaoJ7IvuviOrgBk1jf45ZoAAA="
+  },
+  "court-football-7": {
+    "key": "f4b87bf0a90687e9",
+    "width": 1600,
+    "height": 1000,
+    "position": "60% 50%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAoAA4BaJbACdAD2FdRzUAD+9X9+xWAdK4Yeo0KrIcllPSXJIu9ZjArLsZvu3Nb+ufAK6dhh+x4IGnhKoIPza/OAAA=="
+  },
+  "facility-hall": {
+    "key": "1bb20668bb452f03",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAQCdASoQAAoAA4BaJbACdACyTqZ4AAD7mD3HYtb6H5m7vxgz2tohqIWvd5ptUi0N65RH1f0VeBnirdH5b7X5paqju5Io0lwmxelQhZPv1976vKsN2Nb5HYSRZqQz+IBLQAAA"
+  },
+  "facility-gym": {
+    "key": "b0756561fd753439",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoQAAoAA4BaJZwAAvqmyDnQ7AD+6zQyVy7RV/61oPJxGvPsH4CNnBLyLillxMOor0XTzEkjmqi6rjtqk+FDB/5uWCCnLo3ZsFZklqwB71SHAAAA"
+  },
+  "facility-pool": {
+    "key": "acc6b97e74b3c7b5",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 63%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoQAAoAA4BaJYwCdAEfxBPdbpP2AAD+6VR4oNqzHO5zAPZpWR9HG9J60OsjsHaoWzAZEJwGoNpgQ7s7M04yyWqzgKZjzXbdhxQycGlBRTzAAA=="
+  },
+  "facility-squash": {
+    "key": "747c7438c3946c32",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAoAA4BaJYgCdADhZjO+6AAA/rawgsCu3rVKxni3+HyhW5/MP+xHOIlRBAvkAigS8YTSTmVgkcJAAAA="
+  },
+  "facility-clubhouse": {
+    "key": "c93639ad8341cd5e",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAoAA4BaJYwCdAEfnROkcgVwAPz7nicOl6+T5An5gR6s2sHvp1G6zdhDLmi9B7ePiM5D7OtdEf7PyCkBGdix0ag+3MKrjF+he8RAAAA="
+  },
+  "sport-football": {
+    "key": "667c55831911c4a9",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoQAAwAA4BaJYgAAu18b/ccAAAA/uO75iQjBGaN5EqPi8xVSX/VR0r4AAA="
+  },
+  "sport-basketball": {
+    "key": "80ee1aaf2eed50b2",
+    "width": 1600,
+    "height": 1199,
+    "position": "63% 50%",
+    "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoQAAwAA4BaJbACdLoAAbzVyAAA/RyRrfAoPg8wCYHjL6RFD+Hn157T1S/+CC4p+Ke5IAAA"
+  },
+  "sport-handball": {
+    "key": "752ab7b5ffc0400d",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAwAA4BaJbACdAELjZv1AmeAAPukVFcUfvg6+cANitvASC57NgMNuCfDN1xfLjgu51qrZ+2AZCZ4mREsex7u08v+ikrCD67d0du/dIGgAA=="
+  },
+  "sport-volleyball": {
+    "key": "f4b17c50946795dd",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAA4BaJYgC7AELS8/OKuQAAP73DEOBsmOVKwHh6x7khRcPR0MECxdOatw/ey9eHOzwzBOKKpSmAvF+U3uQef2ewOy9R9gxwAAA"
+  },
+  "sport-water-polo": {
+    "key": "efa206a5fb03a734",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoQAAwAA4BaJbACdLoAfiIC4MbmAAD9mBb3iDpl1ntprI26U1A36eNQompFGqbn9+eC5S2wpVb8FIksWpf/DXMpsdgpr9fvEwpSh8N+UUAAAA=="
+  },
+  "sport-hockey": {
+    "key": "39ec395879ac2849",
+    "width": 1600,
+    "height": 1200,
+    "position": "72% 60%",
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoQAAwAA4BaJbACdADwSnE8XIAAzfIl1OJaG8kZhNLA4cnaXYgLtZsh2Yq0i1EUzr9lPY0PKrfyPsFhDsj6uq0f2gRZihrDcBzP+yKR8AA="
+  },
+  "sport-cricket": {
+    "key": "d3f5d6224b011230",
+    "width": 1600,
+    "height": 1199,
+    "position": "49% 50%",
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAQCdASoQAAwAA4BaJagC7ABr8gAA/s9aLKTLrPtfbWJjMgbZIej+jJ+sMcmZW6UbEn9HtS3oOxtaaW14W+vYvGiwbknwl6wKH3+Ph5obDQOIAAA="
+  },
+  "sport-swimming": {
+    "key": "3efc04da85d7cc42",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoQAAwAA4BaJbACdAC9+3rNlAD+VgavUZfkViLJ4hZM9dtGGQqcaCrllTQSl/Q0wa72Qc7uBCrVAGu9JXg5DTFKSP34NziS/zYQ3uGKbu99MXAA"
+  },
+  "sport-tennis": {
+    "key": "f60d52770f7ccea2",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 40%",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAwAA4BaJQBOgB+FpXy3pAAA/nHlp9qAZEPGHmYkxjK1a4tN57CPreOPs+wiBEXGQm9gBDwAAA=="
+  },
+  "sport-squash": {
+    "key": "940a6363380f75a1",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAwAA4BaJaQAAupejHGzCAAA/vcKz9wu239cJCHePnA8pw6ebjt2x26TAZSppthvS6aKdbRU1ltGeQAAAA=="
+  },
+  "sport-table-tennis": {
+    "key": "8a77bfda60d9467a",
+    "width": 1600,
+    "height": 1200,
+    "position": "63% 60%",
+    "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAQCdASoQAAwAA4BaJbACdAC7dw/gAJ5dO2bkXYvmY2tIdlVHA4VzfKBgoiUMxd/WA1NwJL7PTouEQtTHtYj6CkAAAA=="
+  },
+  "sport-padel": {
+    "key": "f56fda8ebb85a888",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQAgCdASoQAAwAA4BaJbACdAENyxj8PDlAAP0BVktFfBUJkbpd69CeZ/D9M6lF8hz6LvjU9PeMRMbCgleX5l7wrgHUa3K8CyLEajahQ39u3tr/DWlkccBz7Q6tKAAA"
+  },
+  "sport-athletics": {
+    "key": "96c3bf813a95ba5f",
+    "width": 1600,
+    "height": 1200,
+    "position": "64% 50%",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAQCdASoQAAwAA4BaJbACdAC60d8AAP3N9lMfk3nMiOUCfvHqfJv58eaPduUHLJn2xIFFb6qO1Mb/tT8rPd80AAA="
+  },
+  "sport-gymnastics": {
+    "key": "5041449f238d53d3",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAwAA4BaJZwAAvxb7RL1YoAA/u9pkQBw3V3ylg3pcgpDs0X10Zw6sKpMqYYvEKAAAA=="
+  },
+  "sport-diving": {
+    "key": "3006f83dbe16846c",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJYgCdAEDe1YEZe4AAP5klaywQPOfGJ1vwttj3i+9w8IzlwKK0a299k2H/yg64M+H2g6kHyhjErCTA6v6At1Py21ZjrdYsHoq5wAA"
+  },
+  "sport-judo": {
+    "key": "5083134c68e2abc9",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAgCdASoQAAwAA4BaJagCdAEe1NGop9bK3kAA/pGzmRnd9DFmtvgtLzrpu9zvfGIWYZBCci+/jDWsLW7akENxBKiik5PHoNbAGRzjnGnRCalJc07yPeNm8AA="
+  },
+  "sport-karate": {
+    "key": "eaf698df12fa619b",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAwAgCdASoQAAwAA4BaJbACdAEfkqz75S6wAAD9/INekpBC9sEfep3cxeuNdXh40rlVMCif7AYT1u7rXGVuBxFz1GpzVAAA"
+  },
+  "sport-taekwondo": {
+    "key": "1c599b76d7301126",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAQCdASoQAAwAA4BaJZwAAhoGZDAA/uJER9p6i3v87+SwASZ4lVH8f+7bI9rOtGL4tZhRT3TwzPQwM9QQSUiL0R/7hXmy64CAAA=="
+  },
+  "sport-fencing": {
+    "key": "cffef6025bed8b93",
+    "width": 1600,
+    "height": 1200,
+    "position": "55% 50%",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoQAAwAA4BaJQBOgCG9arUNEpAA/rXpJk7Qyg3V0esd8EU/AKL/WEsSE/IkaQaZzJ2LjX7Wxw6oT/pZCmLLgzAA"
+  },
+  "sport-golf": {
+    "key": "6cbd0d11457e716f",
+    "width": 1600,
+    "height": 1200,
+    "position": "39% 50%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAA4BaJbACdAC6D/O5AADLJ4eaZfj3xMqtuTqwmxGKWbOZed/XbkFIHjoYfnV/lxqGLaom6ubuNMMnLMwGwUjmkWlv7r98RZnWRkKAAA=="
+  },
+  "sport-croquet": {
+    "key": "75b4b0450babdfb2",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAQCdASoQAAwAA4BaJaAABMYAAP7SN/OkFofOPK0KDL+LaCberWltJ2WqdHC/9eqWuTcAAAA="
+  },
+  "sport-horse-riding": {
+    "key": "534bc4c7f87c87c0",
+    "width": 1600,
+    "height": 1200,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoQAAwAA4BaJYgCdADciDhjdsAA/rpqX0XV2Uiuwn/QR0jf0CXWtSDC4vueD9ox1P5moyHWwqNnS18Ooto9UzNDRFhtHM5R8RTYgrKjZs6c2AAA"
+  },
+  "trip-alexandria": {
+    "key": "5696ed2972595213",
+    "width": 1600,
+    "height": 1000,
+    "position": "40% 50%",
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQAAoAA4BaJQBOgCHXTbIAAPt9CNZkbzwRVuT1ehgSjKVpQDm10i+oDHlOXgAA"
+  },
+  "trip-alexandria-2": {
+    "key": "d49ca2d84b8704c2",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoQAAoAA4BaJZgCdAD8qDHUc4MAAM3sXSMz1JFNq5+RfOWWAllcZxldT0h/a+D4594Lbc9WM94AAA=="
+  },
+  "trip-alexandria-3": {
+    "key": "b2967db1f4cf8e54",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 48%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAoAA4BaJQBOgBcO57/vKADfiqwIXEEh0Hc9bkkQN5ppO6XPDtfrltoriirNSYqWTR4T0tS9q36CA2Td7agKCB1Wbt91W+3pWZ+kIpAAAA=="
+  },
+  "trip-ain-sokhna": {
+    "key": "9fcd4b9a40fddaa9",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwAgCdASoQAAoAA4BaJbACdAYstSPQA14iAAD+3b0CT3FV+qzQl18/8M48Psmg4eZHMof/tGYN7EJTyp7usHx7SgpLp64yEKD2bn+Cn/a0+7S+ueSGX1+fJAC+MoAA"
+  },
+  "trip-ain-sokhna-2": {
+    "key": "756bef245d808e5c",
+    "width": 1600,
+    "height": 1000,
+    "position": "55% 52%",
+    "blur": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoQAAoAA4BaJQBOgCHYll14AAD+yOSx6NNIzlvl8hxb/lNdGOx7g4jDOsAAAA=="
+  },
+  "trip-ain-sokhna-3": {
+    "key": "3a92b0734be2c374",
+    "width": 1600,
+    "height": 1000,
+    "position": "44% 50%",
+    "blur": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACwAQCdASoQAAoAA4BaJaACdAEOtWXAAP3Yc4EmeL2U/LvnWvP3jJ4dVU9vqRAA"
+  },
+  "trip-fayoum": {
+    "key": "2890bf5b55f26a14",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAoAA4BaJbACdH8AEGdAAPpuw9nSu0eVwqP8TjKnXqVGQQvG9Hazz5lzMO7+P/L97K6W3KRIAAAA"
+  },
+  "trip-fayoum-2": {
+    "key": "6ef031bd9bebfe86",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABQAgCdASoQAAoAA4BaJZgCdH8AGK0qpPoIT4AA2/kCuQOhZYJEWALUIdM1Ln35wnivDgBKKphJK9UiNLs/OFKoFz0GhFfJW78iu40U80AAAA=="
+  },
+  "trip-fayoum-3": {
+    "key": "bd84feb9b7dcaa28",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoQAAoAA4BaJZgCdGuAAvufQ4kdlAD8sDS7Pw/xlO8AIT8+u3NQyQjpdy/uAKQiA2yufua/tyyz9+CoEdObEpggiO8AAA=="
+  },
+  "trip-hurghada": {
+    "key": "a9b6e5ae8edef6f9",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAoAA4BaJbACdAD7FuI5zJ14AN5R4/cCSc+iAq1tMi0jvZMErk5/Sjf95HP9l6ekm+QTnqqQLJzPvcbwg/r/UyZIAA=="
+  },
+  "trip-hurghada-2": {
+    "key": "2741a87d51487df5",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 52%",
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAgCdASoQAAoAA4BaJZACdAYwxVKToTWJ0wAA3dzLIZXvcL704piuXWPpGycHs3itXLStM34wzE4ro1MGETCpltyN6QZXbeWWT/578lYTRDtbm8zN9NmlxZGKKRzWjpV5zQAA"
+  },
+  "trip-hurghada-3": {
+    "key": "e64a0f8e7b1144e4",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoQAAoAA4BaJbACdAEeloXo4AD+gSGlFOH1kwPKbcVUhna2EtQ1FCk5nNuh/H+rCoN2mczu3XCNlv3d9PDmGwAAAAA="
+  },
+  "trip-siwa": {
+    "key": "db423df65119dc0e",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoQAAoAA4BaJZgCdAEOy/IABqwAAP7guL2Mnm5h9MASksYqvPwfbreRcD6tBRejw8a+FFoDb71rzvDZ1Vk5AAAA"
+  },
+  "trip-siwa-2": {
+    "key": "33e3f9ab2adb6ec9",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoQAAoAA4BaJYwCdAEHLY5gAAD+ahWIsh5nUkjGHM2Pht37GbIXjfxTPx51UFhj5qmHNBNYP+FQAA=="
+  },
+  "trip-siwa-3": {
+    "key": "efc0fd6292e1dc83",
+    "width": 1600,
+    "height": 1000,
+    "position": "60% 57%",
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAoAA4BaJbACdACwN8AAAP7ZWgkLHXuSF/brAdDTc26xGJZ+kRzfE8NE4l/W1yjVS1XDoogAAA=="
+  },
+  "trip-luxor": {
+    "key": "29e541f62a47589f",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAoAA4BaJYgCdAEf1u3l5dcAAP4meozJDXmtaSntNhoyj6ZG2ThJT1Qxq4DWZfO90YzktAvynWgEYRKniK/6VlrfFH22vRvgAA=="
+  },
+  "trip-luxor-2": {
+    "key": "3269763daa425271",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoQAAoAA4BaJbACdLoAATDlqpgAzUQPsmHicXkOdw4jzsv0aJ3QsTo8YdrXtH6b/isnAF/+1Niwbv7pzfEAAAAA"
+  },
+  "trip-luxor-3": {
+    "key": "56f52f16f2735b29",
+    "width": 1600,
+    "height": 1000,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQAQCdASoQAAoAA4BaJbACdABV/+AA/uZn/pj5kjZaIo0GWg12VP0DV8ydibcEPT5hFjUo1X6gOw9ej6ayDLDgyujtMZqQ0Ei9insIUsV59x84uIpIX4G98iVex3gC6YuyVAAA"
+  },
+  "news-swimming": {
+    "key": "45f25bba26eed730",
+    "width": 1600,
+    "height": 900,
+    "position": "55% 50%",
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAgCdASoQAAkAA4BaJbACdLoAAxovpI2xwIAA/u+T3XW24V56zH4xtTScC6R+TVUT06I4SWq+cGJ0B39OXbXlOuZd5of2e6QCFVWEfODfLkAA"
+  },
+  "news-courts": {
+    "key": "e8e335ef61e0cd81",
+    "width": 1600,
+    "height": 900,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoQAAkAA4BaJbACdAEPTA7TQMoAAP7Q/tsbhFbW/0+VxszTHsoT4nXFu4L64iF17NzGF1SAyA0f+vzXZWz51KFSadHHhoEYjesDY2a8usHtXeggAAA="
+  },
+  "news-membership": {
+    "key": "4f47cb76b80885f6",
+    "width": 1600,
+    "height": 900,
+    "position": "45% 53%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAkAA4BaJbACdAEWMn++KBAAAP5Jsyj81H6DSXiqcauaqEYyhl8jxVPzW82J4C8eH93dMDkykZmUI5HMYwlf6xexymMeZMIj/Rtid2AAAA=="
+  },
+  "news-family-sports-day": {
+    "key": "bec45281588ac379",
+    "width": 1600,
+    "height": 900,
+    "position": "55% 50%",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoQAAkAA4BaJQBOgCLMjHZtAADiV8wmh1jUjx1iMRjBe4X6/rgjsbAoXbu74hMpomOwKrTmDhVgAAAA"
+  },
+  "news-squash-open": {
+    "key": "9eb1c2ba83579972",
+    "width": 1600,
+    "height": 900,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAQCdASoQAAkAA4BaJQBOgCHDLEAA/ra/b8d1fobpPHwY9W4lGbBWXP4Y/YtvctFIoptyuAAAAA=="
+  },
+  "news-swimming-gala": {
+    "key": "077bed45a2a188b8",
+    "width": 1600,
+    "height": 900,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwAgCdASoQAAkAA4BaJbACdLoAAsr6lVKglAD+xM8+dVxuwTzGwZM5vVuciISxJYUkH/+vx9jX3/rtkxdklp0AAAA="
+  },
+  "equipment-balls": {
+    "key": "25f244fbcf22b0e5",
+    "width": 1600,
+    "height": 1600,
+    "position": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAwAgCdASoQABAAA4BaJbACdAEO9dzhELcfAAD+8TphAJN64o37T0XzkPOHz36813Zn8h5rhRr0yC3WoXmXBclrtpV85x5WBYwRjwFuIsvw0MCEaFldFYQeK6I6IbBKEmZeSQAA"
+  },
+  "equipment-cones": {
+    "key": "78b87bb7847f804a",
+    "width": 1600,
+    "height": 1600,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAQCdASoQABAAA4BaJbACdAC2YgAAYYIslKU8bfhQt8qd7mvuZe6G4f3dm1dbLtSehQKOtsn6+nalYKU4Ep+AAAA="
+  },
+  "equipment-bibs": {
+    "key": "71886cb64a1982d0",
+    "width": 1600,
+    "height": 1600,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQAgCdASoQABAAA4BaJbACsAYwxuKUyhEunSgA/uvjWZCg+QhtCBAQHvb1AkdaD8qFWGkRAe7LoZgWFaVYTktqqC/Pj4zrZqtKwIdmSR7SDEZaBxSpnt3RmbPtXC9iYhBLl+a0fBrNsgAA"
+  },
+  "equipment-goals": {
+    "key": "36540902bea7bdaa",
+    "width": 1600,
+    "height": 1600,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQABAAA4BaJQAAXNOsH5cAAP75Dl9yoLWYJiAPWsh+PFQR0vct98NbwDnJAAAA"
+  },
+  "equipment-nets": {
+    "key": "23e5772d47804a87",
+    "width": 1600,
+    "height": 1600,
+    "position": "45% 50%",
+    "blur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQAwCdASoQABAAA4BaJbACdLoAngDeLP+ARWpgbSpapOM8AAD5bxomSSisoDfxFjgVbh3UsoaMa9p9eCL3p+HM+Kfiv7jQMas0th4BlxhUaF45wq5Ow09aEHZ/Lj1waS7Ci8x/izokp9P/FWSv34Vl6382htAtyR5pcnaqHq8AV/lZj2m/JDfQxNKQw0pjHtwAAA=="
+  },
+  "equipment-first-aid": {
+    "key": "81cf351dabc0ba85",
+    "width": 1600,
+    "height": 1600,
+    "position": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAgCdASoQABAAA4BaJbACdGaA2wAELii2wi8AAPqEBiqySIhUDKNtiCez+8hT4qN95n+86xdC9wq8Ruwbt/zC6aD7p8NRpOTV5Uqjy1MSng33oxBUwAAA"
+  }
+}

@@ -7,5 +7,11 @@
   "start": {
     "status": "The database is ready with {members, plural, one {# member} other {# members}}, {courts, plural, one {# court} other {# courts}} and {trips, plural, one {# trip} other {# trips}}.",
     "empty": "The database is empty. Run pnpm run setup to add the demo club."
+  },
+  "credits": {
+    "title": "Photo credits",
+    "intro": "Every photo on this site is a real photograph, used under the licence shown. The photos were only cropped, resized and compressed.",
+    "by": "Photo by {name}",
+    "own": "Supplied by the club"
   }
 }

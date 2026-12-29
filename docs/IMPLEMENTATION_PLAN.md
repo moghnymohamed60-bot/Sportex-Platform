@@ -1,6 +1,6 @@
 # Sportex web platform: implementation plan and task list
 
-Status: **approved on 29 December 2026**. Phase 1 is done.
+Status: **approved on 29 December 2026**. Phases 1 and 2 are done.
 
 Sources: the web build brief, [the shared spec](sportex-implementation-prompt.md), the desktop Figma file (926 top-level nodes, about 209 distinct groups), and the finished `Sportex-Mobile-App` project.
 
@@ -110,9 +110,9 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 ### Phase 2: photos
 
-- [ ] Manifest schema and `fetch-images.ts`
-- [ ] Check the 38 candidates, find the other 25
-- [ ] `IMAGE_CREDITS.md`, `/credits`, `MISSING_PHOTOS.md`
+- [x] Manifest schema and `fetch-images.ts`
+- [x] Check the 38 candidates, find the other 25
+- [x] `IMAGE_CREDITS.md`, `/credits`, `MISSING_PHOTOS.md`
 - **Check:** every slot is filled or listed. Every file is under 250 KB and the folder under 40 MB.
 
 ### Phase 3: components

@@ -3,3 +3,6 @@ src/generated
 prisma/migrations
 pnpm-lock.yaml
 docs/sportex-implementation-prompt.md
+data/image-files.json
+data/image-manifest.json
+IMAGE_CREDITS.md
