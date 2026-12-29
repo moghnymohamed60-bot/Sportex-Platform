@@ -459,15 +459,31 @@
     "feedback": "Coach feedback",
     "coach": "Coach {name}",
     "lastGames": "{count, plural, one {Last game} other {Last # games}}",
-    "points": "{count, plural, one {# point} other {# points}}",
-    "assists": "{count, plural, one {# assist} other {# assists}}",
+    "points": "Points",
+    "assists": "Assists",
     "perGame": "{value} per game",
     "pts": "{count, plural, one {# pt} other {# pts}}",
     "ast": "{count} ast",
     "byMonth": "Attendance by month",
     "attended": "{attended} of {total} sessions",
     "noTeam": "No team yet",
-    "noTeamText": "When you play in a team, your attendance, ratings and results show up here."
+    "noTeamText": "When you play in a team, your attendance, ratings and results show up here.",
+    "standings": "Team standing and results",
+    "viewSchedule": "View full schedule",
+    "upcoming": "Upcoming sessions",
+    "performance": "Performance",
+    "avgLine": "Average {value}%",
+    "ratingOf": "{opponent}, {date}: {value}%",
+    "ratingsNote": "Coach rating of each match, in percent",
+    "position": "Position",
+    "shirt": "No. {number}",
+    "noRatings": "No match ratings yet",
+    "noFeedback": "No feedback yet",
+    "noSkills": "No skill marks yet",
+    "month": "Month",
+    "sessionsColumn": "Sessions",
+    "share": "Attendance",
+    "match": "Match"
   },
   "skills": {
     "attacking": "Attacking",
@@ -492,7 +508,7 @@
     "row": "{place}, {team}, {points}",
     "playoffs": "Play-offs {range}",
     "relegation": "Relegation {range}",
-    "scored": "{count} points scored",
+    "scored": "Scored",
     "conceded": "{count} conceded",
     "next": "Next match",
     "round": "Round {round}",
@@ -509,13 +525,28 @@
     "scorers": "Top scorers",
     "you": "{name} (you)",
     "none": "No standings yet",
-    "noneText": "Your team’s league table shows up here once it plays in a league."
+    "noneText": "Your team’s league table shows up here once it plays in a league.",
+    "board": "Team standing and results",
+    "position": "League position",
+    "leagueTable": "League table",
+    "record": "{won}–{lost} record",
+    "placePoints": "{place} place • {points}",
+    "for": "Points for",
+    "against": "Points against",
+    "team": "Team",
+    "played": "Played",
+    "won": "Won",
+    "drawn": "Drawn",
+    "lost": "Lost",
+    "allowed": "Conceded",
+    "ofPoints": "{count, plural, one {# pt} other {# pts}}",
+    "choose": "Your teams"
   },
   "profile": {
     "dashboard": "Dashboard",
     "recovery": "Recovery",
     "payments": "Payments",
-    "born": "Born",
+    "born": "Date of birth",
     "card": "View membership card",
     "family": "Family",
     "manage": "Manage",
@@ -523,7 +554,13 @@
     "noFamily": "No family members linked yet",
     "account": "Account",
     "settingsText": "Notifications, security and privacy",
-    "aboutText": "Sportex and your club"
+    "aboutText": "Sportex and your club",
+    "title": "My profile",
+    "memberId": "Member ID",
+    "logout": "Log out",
+    "bornValue": "{date} (age {age})",
+    "cardText": "Status, renewal and fees",
+    "photo": "Change photo"
   },
   "settings": {
     "title": "Settings",
@@ -541,25 +578,45 @@
     "twoStepText": "Extra code when logging in",
     "preferences": "Preferences",
     "calendar": "Calendar sync",
-    "calendarText": "Add sessions to your calendar",
+    "calendarText": "Download your sessions of the next four weeks as a calendar file",
     "calendarDenied": "Sportex can’t use your calendar. Allow it in your phone’s settings, then try again.",
     "phoneOnly": "Available in the phone app",
     "support": "Privacy and support",
     "photoText": "Visible to club staff",
-    "version": "Sportex {version}  •  Made in Cairo"
+    "version": "Sportex {version}  •  Made in Cairo",
+    "notifications": "Notifications",
+    "language": "Language",
+    "languageValue": "English",
+    "download": "Download",
+    "changePassword": "Change password",
+    "changePasswordText": "Update your login password",
+    "help": "Help center",
+    "helpText": "Common questions",
+    "contact": "Contact the club",
+    "credits": "Photo credits",
+    "myData": "Download my data",
+    "privacy": "Privacy policy"
   },
   "photo": {
     "title": "Profile photo",
     "text": "Club staff can see your photo. Use a JPG, PNG or WebP of up to 5 MB.",
     "choose": "Choose a photo",
     "change": "Choose another photo",
-    "remove": "Remove photo"
+    "remove": "Remove photo",
+    "help": "JPG, PNG or WebP, up to 5 MB",
+    "saved": "Your photo was changed",
+    "removed": "Your photo was removed",
+    "removeAsk": "Remove your photo?",
+    "removeText": "Club staff will see your initials instead."
   },
   "changePassword": {
     "title": "Change password",
     "subtitle": "Update your login password",
     "current": "Current password",
-    "done": "Your other devices have been logged out."
+    "done": "Your other devices have been logged out.",
+    "changed": "Your password was changed. Your other devices have been logged out.",
+    "save": "Change password",
+    "required": "Enter your current password."
   },
   "lock": {
     "title": "Sportex is locked",
@@ -621,7 +678,10 @@
       "bodyArea": "Body area",
       "painLevel": "Pain level",
       "returnOn": "Expected return"
-    }
+    },
+    "password": "Enter your password to confirm",
+    "ready": "Your copy was downloaded",
+    "make": "Download my data"
   },
   "deleteAccount": {
     "title": "Delete your account?",
@@ -651,14 +711,15 @@
     "place": "Cairo, Egypt",
     "for": "For",
     "audience": "Clubs and academies",
-    "contact": "Contact"
+    "contact": "Contact",
+    "service": "Website version"
   },
   "help": {
     "title": "Help center",
     "subtitle": "Common questions",
     "password": {
       "question": "How do I change my password?",
-      "answer": "Open Settings, then Change password. If you forgot it, log out and choose Forgot password on the login screen."
+      "answer": "Open Settings, then Change password. If you forgot it, log out and choose Forgot password on the login page."
     },
     "details": {
       "question": "My name or birth date is wrong. Who can fix it?",
@@ -666,15 +727,15 @@
     },
     "schedule": {
       "question": "Where do I see my training times?",
-      "answer": "Open Services, then My schedule. Tap a day to see the full plan for each session."
+      "answer": "Open Services, then View training plan and schedule. Choose a day to see the full plan for each session."
     },
     "calendar": {
-      "question": "Can I have my sessions in my phone calendar?",
-      "answer": "Yes. Turn on Calendar sync in Settings. It adds the next four weeks and updates each time you open the app."
+      "question": "Can I have my sessions in my own calendar?",
+      "answer": "Yes. Choose Add to my calendar on the schedule page. The file holds the next four weeks and opens in every calendar program."
     },
     "delete": {
       "question": "How do I delete my account?",
-      "answer": "Open My profile, then Delete account at the bottom. Your personal details are erased after 30 days."
+      "answer": "Open My Profile, then Delete account at the bottom. Your personal details are erased after 30 days."
     }
   },
   "contact": {
@@ -824,7 +885,16 @@
       "BOOKING": "Court bookings",
       "TRIP": "Club trips",
       "VISITOR": "Visitor invitations"
-    }
+    },
+    "monthly": "Monthly spending",
+    "byKind": "Spending by category",
+    "thisMonth": "Spent this month",
+    "transactions": "Transactions",
+    "older": "Older payments",
+    "newest": "Back to the newest",
+    "barOf": "{month}: EGP {amount}",
+    "open": "Open {title}",
+    "atClub": "Pay at the club"
   },
   "register": {
     "title": "Join a sport",

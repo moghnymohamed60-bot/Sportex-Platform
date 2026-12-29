@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Photo } from '@/components/photo';
+import { PageHead } from '@/components/ui/parts';
 import { images } from '@/lib/images';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,10 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CreditsPage() {
   const t = await getTranslations();
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 md:px-8">
-      <h1 className="text-3xl font-bold">{t('credits.title')}</h1>
-      <p className="mt-2 max-w-2xl text-slate">{t('credits.intro')}</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <>
+      <PageHead title={t('credits.title')} subtitle={t('credits.intro')} />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {images.map((image, index) => (
           <li key={image.id} className="flex gap-4 rounded-card bg-white p-3 shadow-card">
             <Photo
@@ -45,6 +45,6 @@ export default async function CreditsPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </>
   );
 }

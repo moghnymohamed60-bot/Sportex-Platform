@@ -57,7 +57,7 @@ export default async function HomePage() {
             {stories.map((story, index) => (
               <article
                 key={story.id}
-                className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden bg-blue sm:min-h-70 sm:justify-center"
+                className="relative isolate flex min-h-108 flex-col justify-end overflow-hidden bg-ink sm:min-h-70 sm:justify-center"
               >
                 <Photo
                   id={story.imageId}
@@ -66,7 +66,7 @@ export default async function HomePage() {
                   decorative
                   className="absolute inset-x-0 top-0 -z-20 h-44 sm:inset-y-0 sm:start-[38%] sm:h-full"
                 />
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink from-45% to-transparent to-75% sm:bg-linear-to-r sm:from-ink sm:from-38% sm:to-transparent sm:to-85% rtl:sm:bg-linear-to-l" />
+                <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink from-60% to-transparent to-90% sm:bg-linear-to-r sm:from-ink sm:from-38% sm:to-transparent sm:to-85% rtl:sm:bg-linear-to-l" />
                 <div className="flex max-w-lg flex-col items-start gap-2 p-6 pb-20 text-white sm:p-9 sm:pb-9">
                   {story.tag && <Chip tone="lime">{story.tag}</Chip>}
                   <h3 className="text-xl leading-snug font-bold sm:text-[26px]">{story.title}</h3>
