@@ -120,7 +120,7 @@ export class SwitchService {
   }
 
   async submit(actor: Actor): Promise<MembershipSwitch> {
-    const { db, club, member } = await this.eligible(actor);
+    const { club, member } = await this.eligible(actor);
     const { clubId, userId } = actor;
     const now = this.clock.now();
     const reference = await this.prisma.unscoped.$transaction(async (tx) => {

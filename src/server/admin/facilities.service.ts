@@ -2,7 +2,6 @@ import {
   type AdminCourt,
   type AdminPlan,
   type AdminTrip,
-  type Announcement,
   type PostedNews,
   type PostNewsInput,
   type SaveCourtInput,

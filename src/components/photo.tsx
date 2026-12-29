@@ -40,7 +40,7 @@ export function Photo({ id, sizes, className = '', loading = 'lazy', decorative 
       style={{ backgroundImage: `url(${blur})`, backgroundPosition: position }}
     >
       <source type="image/avif" srcSet={props('avif').srcSet} sizes={sizes} />
-      {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element -- the props include alt */}
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- the props include alt */}
       <img
         {...props('webp')}
         className="size-full object-cover"
