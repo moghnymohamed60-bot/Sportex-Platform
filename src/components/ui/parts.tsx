@@ -69,7 +69,7 @@ export function PageHead({ trail = [], title, here = title, subtitle, children }
   );
 }
 
-const surface = 'rounded-card border border-border bg-white shadow-card';
+const surface = 'min-w-0 rounded-card border border-border bg-white shadow-card';
 /** A plain white card. `title` adds a heading inside it. */
 export function Card({
   title,

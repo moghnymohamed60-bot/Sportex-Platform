@@ -9,7 +9,6 @@ interface Bar {
   size: number;
   /** The whole sentence, for the tooltip and for screen readers. */
   text: string;
-  strong?: boolean;
 }
 
 /** Bars of one kind. Every bar carries its value, so no axis is needed. */
@@ -31,7 +30,9 @@ export function Bars({
           {line.label}
         </p>
       )}
-      <ul className="relative flex h-48 gap-2 border-b border-border pt-6 sm:gap-4">
+      <ul
+        className={cx('relative flex h-48 gap-2 border-b border-border sm:gap-4', !line && 'pt-6')}
+      >
         {items.map((item) => (
           <li
             key={item.key}
@@ -39,25 +40,28 @@ export function Bars({
             className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end"
           >
             <span className="sr-only">{item.text}</span>
-            <span aria-hidden className="pb-1 text-xs font-bold">
-              {item.value}
-            </span>
+            {!line && (
+              <span aria-hidden className="pb-1 text-xs font-bold">
+                {item.value}
+              </span>
+            )}
             <span
               aria-hidden
               className={cx(
-                'w-full max-w-9 rounded-t group-hover:bg-ink',
-                item.strong === false ? 'bg-blue/60' : 'bg-blue',
+                'flex w-full max-w-9 items-end justify-center rounded-t pb-1.5 text-xs font-bold text-white group-hover:bg-ink',
+                'bg-blue',
               )}
               style={{ height: height(item.size) }}
-            />
+            >
+              {line && item.value}
+            </span>
           </li>
         ))}
         {line && (
           <li
             aria-hidden
             className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-navy"
-            // The values stand in the 24 px above the plot.
-            style={{ bottom: `calc((100% - 24px) * ${max ? line.size / max : 0})` }}
+            style={{ bottom: height(line.size) }}
           />
         )}
       </ul>

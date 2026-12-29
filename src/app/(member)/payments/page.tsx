@@ -146,10 +146,12 @@ export default async function PaymentsPage({ searchParams }: PageProps<'/payment
                       {f.dots(f.date(payment.paidAt), t(`payments.purpose.${payment.purpose}`))}
                     </span>
                   </span>
-                  <span className="font-bold">{money(payment.amountPiastres)}</span>
-                  <Chip tone={payment.refundedPiastres ? 'grey' : 'lime'}>
-                    {t(payment.refundedPiastres ? 'payments.refunded' : 'payments.paid')}
-                  </Chip>
+                  <span className="ms-auto flex items-center gap-3">
+                    <span className="font-bold">{money(payment.amountPiastres)}</span>
+                    <Chip tone={payment.refundedPiastres ? 'grey' : 'lime'}>
+                      {t(payment.refundedPiastres ? 'payments.refunded' : 'payments.paid')}
+                    </Chip>
+                  </span>
                 </li>
               );
             })}

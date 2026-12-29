@@ -32,22 +32,24 @@ export function SettingSwitches({
     ...change,
   }));
   return (
-    <div className="divide-y divide-border">
-      {names.map((name) => (
-        <Switch
-          key={name}
-          label={t(texts[name][0])}
-          text={t(texts[name][1])}
-          checked={shown[name]}
-          onChange={(value) =>
-            start(async () => {
-              show({ [name]: value });
-              await run(() => api('PATCH', 'settings', { body: { [name]: value } }));
-              start(() => router.refresh());
-            })
-          }
-        />
-      ))}
+    <div>
+      <div className="divide-y divide-border">
+        {names.map((name) => (
+          <Switch
+            key={name}
+            label={t(texts[name][0])}
+            text={t(texts[name][1])}
+            checked={shown[name]}
+            onChange={(value) =>
+              start(async () => {
+                show({ [name]: value });
+                await run(() => api('PATCH', 'settings', { body: { [name]: value } }));
+                start(() => router.refresh());
+              })
+            }
+          />
+        ))}
+      </div>
       <Failure error={error} />
     </div>
   );
