@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Cairo } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
+import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import './globals.css';
 
@@ -15,6 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Each answer has its own nonce for scripts, so no page can be stored in advance.
+  await connection();
   const locale = await getLocale();
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={cairo.variable}>
