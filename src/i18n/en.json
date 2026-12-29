@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "Sportex",
+    "slogan": "Your club. One loop.",
+    "description": "Sports club and academy management for Egyptian clubs."
+  },
+  "start": {
+    "status": "The database is ready with {members, plural, one {# member} other {# members}}, {courts, plural, one {# court} other {# courts}} and {trips, plural, one {# trip} other {# trips}}.",
+    "empty": "The database is empty. Run pnpm run setup to add the demo club."
+  }
+}

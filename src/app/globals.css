@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-navy: #10182d;
+  --color-blue: #176bff;
+  --color-ink: #1257d6;
+  --color-lime: #b7f34a;
+  --color-bg: #f4f7f8;
+  --color-steel: #56647a;
+  /* Secondary text on the page background, where steel is not allowed. */
+  --color-slate: #445066;
+  --color-tint: #e7f0ff;
+  --color-lime-tint: #eaf9cc;
+  --color-lime-dark: #3f5f00;
+  --color-red: #b42318;
+  --color-red-tint: #fdecea;
+  --color-border: #dde4ea;
+  --font-sans: var(--font-cairo), system-ui, sans-serif;
+  --radius-card: 16px;
+  --shadow-card: 0 2px 8px rgb(16 24 45 / 0.06);
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-navy antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue;
+  }
+}

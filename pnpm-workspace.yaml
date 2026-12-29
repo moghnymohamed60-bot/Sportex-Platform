@@ -1,0 +1,10 @@
+savePrefix: ''
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  '@prisma/client': true
+  '@parcel/watcher': true
+  '@swc/core': true
