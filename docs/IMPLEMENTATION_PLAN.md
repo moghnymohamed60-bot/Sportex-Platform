@@ -11,6 +11,10 @@ Sources: the web build brief, [the shared spec](sportex-implementation-prompt.md
 - **XAMPP runs MariaDB 10.4**, not MySQL. It is fine for development. GitHub also tests on MySQL 8.4, which is what a real server should run, or PostgreSQL.
 - **No MinIO or Mailpit.** In development, uploaded files and emails go to the `.local` folder. S3 storage and SMTP are settings for a real server.
 
+- **The API follows the mobile project's.** The same services and tests, under `/api/v1`, with a cookie session in place of tokens.
+- **Logins last** 30 days for members and 12 hours for staff, because staff often share a computer.
+- **Muted notices still arrive.** They are stored as already read, so nothing is lost and no badge shows.
+
 ## 2. Architecture
 
 One Next.js application. Pages and route handlers call services in `src/server/<module>`; only services touch the database.

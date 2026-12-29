@@ -2,20 +2,19 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
-import type { Route } from 'next';
 import type { Role } from '@/shared';
 import { services } from './app';
 import type { Actor } from './auth/actor';
 import { cookieName } from './auth/cookie';
 import { AppError } from './errors';
 
-export const HOME: Record<Role, Route> = {
+export const HOME: Record<Role, string> = {
   MEMBER: '/home',
   COACH: '/coach',
-  CLUB_ADMIN: '/admin',
+  ADMIN: '/admin',
   DOCTOR: '/doctor',
   GATE: '/gate',
-} as Record<Role, Route>;
+};
 
 /** Who opened this page, or null. Asked once for each request. */
 export const viewer = cache(async (): Promise<Actor | null> => {
@@ -28,7 +27,7 @@ export async function requireRole(...roles: Role[]): Promise<Actor> {
   const actor = await viewer();
   if (!actor) {
     const path = (await headers()).get('x-path') ?? '/';
-    redirect(`/login?next=${encodeURIComponent(path)}` as Route);
+    redirect(`/login?next=${encodeURIComponent(path)}`);
   }
   if (!roles.includes(actor.role)) redirect(HOME[actor.role]);
   return actor;
