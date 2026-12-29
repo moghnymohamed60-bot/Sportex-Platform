@@ -772,10 +772,24 @@
     "booked": "Booked",
     "selected": "✓ Selected",
     "dayFull": "No times are left on this day. Choose another day.",
-    "hint": "Tap a time to select it, and tap it again to remove it. You can choose more than one.",
+    "hint": "Choose a time to select it, and choose it again to remove it. You can choose more than one.",
     "none": "No time selected",
     "noneText": "Choose at least one time",
-    "continue": "Continue"
+    "continue": "Continue",
+    "subtitle": "Pay the deposit now and the rest at the club",
+    "filter": "Sport",
+    "forSport": "{sport} courts",
+    "yourBooking": "Your booking",
+    "surface": "Surface",
+    "playersLabel": "Players",
+    "price": "Price",
+    "deposit": "Deposit",
+    "days": "Days",
+    "review": "Review booking",
+    "allFacilities": "All facilities",
+    "joined": "You joined the game",
+    "left": "You left the game",
+    "perHourShort": "{price} per hour"
   },
   "checkout": {
     "title": "Confirm booking",
@@ -824,13 +838,18 @@
     "missing": {
       "title": "No court chosen",
       "text": "Choose a court and a time first."
-    }
+    },
+    "summary": "Booking summary",
+    "change": "Change time",
+    "goOn": "Go to the payment page",
+    "tryAgain": "Pay {price}"
   },
   "booked": {
     "title": "Your court is booked",
     "money": "Deposit {deposit} paid  •  {rest} due at the club",
     "paid": "{deposit} paid",
-    "manage": "Manage booking"
+    "manage": "Manage booking",
+    "text": "The details are also in your notifications and payments."
   },
   "booking": {
     "title": "Booking details",
@@ -862,7 +881,9 @@
     "refundCARD": "The {amount} deposit will be back on your card within 5 working days",
     "refundWALLET": "The {amount} deposit will be back in your mobile wallet within 5 working days",
     "refundAT_CLUB": "The club gives your {amount} deposit back at the desk",
-    "noRefund": "The {deposit} deposit is not refunded, because the slot was less than 24 hours away."
+    "noRefund": "The {deposit} deposit is not refunded, because the slot was less than 24 hours away.",
+    "facts": "Reservation",
+    "refund": "Refund"
   },
   "payments": {
     "title": "Payments",
@@ -1003,7 +1024,14 @@
       "3": "3. Once confirmed, your training plan appears in your schedule."
     },
     "reason": "Message from the club",
-    "again": "Choose another team"
+    "again": "Choose another team",
+    "photoOf": "{sport}",
+    "allSports": "All sports",
+    "requests": "Your requests",
+    "change": "Change",
+    "open": "Open",
+    "forAge": "for your age",
+    "join": "Join {team}"
   },
   "membership": {
     "title": "My membership",
@@ -1025,7 +1053,7 @@
     "early": "You can renew early. The new year starts when this one ends",
     "owed": "{price} to pay at the club",
     "owedText": "Your membership is renewed as soon as the club receives the money.",
-    "payNow": "Pay in the app",
+    "payNow": "Pay online now",
     "family": "Family membership",
     "noFamily": "Add your family members",
     "payments": "Payments and receipts",
@@ -1039,7 +1067,9 @@
     "type": "Member type",
     "born": "Date of birth",
     "since": "Member since",
-    "fee": "Annual fee"
+    "fee": "Annual fee",
+    "member": "{type} • ID {memberNo}",
+    "manage": "Manage"
   },
   "renew": {
     "title": "Renew membership",
@@ -1099,7 +1129,12 @@
     "view": "View my membership",
     "clubTitle": "Pay at the club",
     "clubText": "The memberships are renewed as soon as the club’s desk receives the money.",
-    "clubCard": "{price} to pay"
+    "clubCard": "{price} to pay",
+    "subtitle": "Choose the people, then review and pay",
+    "review": "Review renewal",
+    "nobodyYet": "Nobody selected yet",
+    "plan": "Plan for {name}",
+    "none": "There is nobody to renew right now"
   },
   "family": {
     "title": "Manage family membership",
@@ -1147,7 +1182,11 @@
     "training": "Training plan & schedule",
     "noTraining": "Not on a team or training plan yet",
     "noSessions": "No sessions planned yet",
-    "back": "Back to family membership"
+    "back": "Back to family membership",
+    "addSubtitle": "Both details have to match the club’s records",
+    "added": "{name} was added to your family",
+    "removed": "{name} was removed from your family",
+    "again": "Check another person"
   },
   "switch": {
     "title": "Change to main membership",
@@ -1208,7 +1247,12 @@
     "main": {
       "title": "You are a main member",
       "text": "There is nothing to change."
-    }
+    },
+    "subtitle": "For affiliate members from the age of 21",
+    "replaceOf": "Replace {document}",
+    "uploadOf": "Upload {document}",
+    "missing": "Missing",
+    "files": "JPG, PNG, WebP or PDF"
   },
   "invite": {
     "title": "Invite a visitor",
@@ -2463,5 +2507,23 @@
     "start": "Sportex, start page",
     "copyright": "© 2026 Sportex",
     "footer": "More about Sportex"
+  },
+  "demoPay": {
+    "title": "Demo payment",
+    "note": "This page stands in for the payment provider. No money moves, and no real card works here.",
+    "amount": "Amount",
+    "number": "Card number",
+    "expiry": "Expiry date",
+    "expiryHint": "MM/YY",
+    "cvc": "Security code",
+    "phone": "Wallet phone number",
+    "pay": "Pay {price}",
+    "cancel": "Cancel and go back",
+    "cards": "Cards for testing",
+    "approved": "Approved",
+    "declined": "Declined",
+    "wallet": "Every Egyptian mobile number is approved, except 0100 000 0000.",
+    "any": "Any future date and any 3 digits work.",
+    "fill": "Use this card"
   }
 }
