@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Photo } from '@/components/photo';
 import { ActionButton } from '@/components/ui/action';
 import { ButtonLink } from '@/components/ui/button';
-import { Card, Chip, Facts, Notice, PageHead, type Tone } from '@/components/ui/parts';
+import { Chip, Facts, Notice, PageHead, type Tone } from '@/components/ui/parts';
 import * as f from '@/lib/format';
 import { titled } from '@/lib/page';
 import { services } from '@/server/app';

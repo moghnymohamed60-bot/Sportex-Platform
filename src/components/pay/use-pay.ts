@@ -11,20 +11,17 @@ export interface Order {
   payment: PaymentAttempt | null;
 }
 
-/** Starts a payment and goes to the page of the provider, for courts, trips and renewals. */
-export function usePay({
-  order,
-  create,
-  payPath,
-  waitingPage,
-}: {
+export interface PayOptions {
   /** What is already held or ordered. */
   order?: Order;
   create?: { path: string; body: (method: PayMethod) => unknown };
   payPath: (id: string) => string;
   /** The page that waits for the money. */
   waitingPage: (id: string) => string;
-}) {
+}
+
+/** Starts a payment and goes to the page of the provider, for courts, trips and renewals. */
+export function usePay({ order, create, payPath, waitingPage }: PayOptions) {
   const router = useRouter();
   const { run, busy, error } = useAction();
   // The same try keeps its key, so asking again after a lost answer never pays twice.

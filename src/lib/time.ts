@@ -52,3 +52,7 @@ export function addDays(day: string, count: number): string {
 export function weekStart(day: string): string {
   return addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 1) % 7));
 }
+
+/** How many days `to` comes after `from`. */
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);

@@ -920,7 +920,7 @@
   "register": {
     "title": "Join a sport",
     "subtitle": "{count, plural, one {# sport} other {# sports}}",
-    "byAge": "teams and academies by age",
+    "byAge": "Teams and academies by age",
     "yours": "Your sport",
     "playsIn": "You play in {team}",
     "others": "see other teams",
@@ -1069,7 +1069,10 @@
     "since": "Member since",
     "fee": "Annual fee",
     "member": "{type} • ID {memberNo}",
-    "manage": "Manage"
+    "manage": "Manage",
+    "hero": "{type}",
+    "card": "Digital membership card",
+    "opensAt": "Opens at age {age}"
   },
   "renew": {
     "title": "Renew membership",
@@ -1134,7 +1137,11 @@
     "review": "Review renewal",
     "nobodyYet": "Nobody selected yet",
     "plan": "Plan for {name}",
-    "none": "There is nobody to renew right now"
+    "none": "There is nobody to renew right now",
+    "two": "{count, plural, one {# person} other {# people}}",
+    "details": "Who is renewed",
+    "change": "Change selection",
+    "wait": "Waiting for payment at the club"
   },
   "family": {
     "title": "Manage family membership",
@@ -1186,7 +1193,8 @@
     "addSubtitle": "Both details have to match the club’s records",
     "added": "{name} was added to your family",
     "removed": "{name} was removed from your family",
-    "again": "Check another person"
+    "again": "Check another person",
+    "lookAt": "Attendance and training of {name}"
   },
   "switch": {
     "title": "Change to main membership",

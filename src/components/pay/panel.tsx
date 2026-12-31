@@ -7,10 +7,9 @@ import { Failure } from '@/components/ui/failure';
 import { Choices } from '@/components/ui/field';
 import { Notice } from '@/components/ui/parts';
 import { RefreshWhileWaiting } from './refresh';
-import { type Order, type PayMethod, usePay } from './use-pay';
+import { type PayMethod, type PayOptions, usePay } from './use-pay';
 
-interface Props extends Parameters<typeof usePay>[0] {
-  order?: Order;
+interface Props extends PayOptions {
   methods?: PayMethod[];
   /** The text of the button. */
   label: string;
@@ -41,7 +40,9 @@ export function PayPanel({
 }: Props) {
   const t = useTranslations();
   const last = order.order?.payment;
-  const [method, setMethod] = useState<PayMethod>(last?.method ?? methods[0] ?? 'CARD');
+  const [method, setMethod] = useState<PayMethod>(
+    last && methods.includes(last.method) ? last.method : (methods[0] ?? 'CARD'),
+  );
   const { pay, busy, error } = usePay(order);
   const pending = last?.status === 'PENDING' && last.method !== 'AT_CLUB';
   const problem =
