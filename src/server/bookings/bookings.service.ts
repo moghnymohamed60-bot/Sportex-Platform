@@ -26,6 +26,7 @@ import { MemberContext } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
 import { attemptView, type PaidHandler, PaymentsService } from '../payments/payments.service';
 import { isTaken } from '../db/is-taken';
+import { lockClub } from '../db/numbering';
 import { Database } from '../db/database';
 import { createLogger } from '../logger';
 
@@ -98,17 +99,28 @@ export class BookingsService implements PaidHandler {
     const { db, club } = await this.context.load(actor);
     const court = await this.findCourt(db, courtId);
     const free = this.openHours(court.courtOpeningHours, club.timezone);
-    const taken = await db.bookingSlot.findMany({
-      where: { courtId, startsAt: { gte: now } },
-      select: { startsAt: true },
-    });
+    const [taken, closed] = await Promise.all([
+      db.bookingSlot.findMany({
+        where: { courtId, startsAt: { gte: now } },
+        select: { startsAt: true },
+      }),
+      db.maintenanceWindow.findMany({
+        where: { courtId, cancelledAt: null, endsAt: { gt: now } },
+        select: { startsAt: true, endsAt: true },
+      }),
+    ]);
     const booked = new Set(taken.map(({ startsAt }) => startsAt.toISOString()));
+    const isFree = (hour: string) =>
+      !booked.has(hour) &&
+      !closed.some(
+        ({ startsAt, endsAt }) => +startsAt < Date.parse(hour) + HOUR && +endsAt > Date.parse(hour),
+      );
     return {
       now: now.toISOString(),
       court: await this.court(court),
       days: free.map(({ day, hours }) => ({
         day,
-        slots: hours.map((startsAt) => ({ startsAt, free: !booked.has(startsAt) })),
+        slots: hours.map((startsAt) => ({ startsAt, free: isFree(startsAt) })),
       })),
     };
   }
@@ -141,6 +153,11 @@ export class BookingsService implements PaidHandler {
     let payment: Payment;
     try {
       payment = await this.prisma.unscoped.$transaction(async (tx) => {
+        // The club may be closing the court for work at this moment.
+        await lockClub(tx, clubId);
+        if (await isClosed(tx, clubId, court.id, hours)) {
+          throw new AppError('SLOT_TAKEN', 'The court is closed for maintenance at this time.');
+        }
         const booking = await tx.booking.create({
           data: {
             clubId,
@@ -227,6 +244,28 @@ export class BookingsService implements PaidHandler {
     }
     await this.cancelRow(booking);
     return this.get(actor, id);
+  }
+
+  /** The club calls a booking off. All the money goes back, however close it is. */
+  async cancelByClub(actor: Actor, id: string, reason: string): Promise<void> {
+    const booking = await this.prisma
+      .forClub(actor.clubId)
+      .booking.findFirst({ where: { id }, include: details });
+    if (!booking) throw notFound();
+    if (!this.canCancel(booking)) {
+      throw new AppError('CONFLICT', 'This booking can no longer be cancelled.');
+    }
+    await this.cancelRow(booking, reason);
+    await this.prisma.unscoped.auditLog.create({
+      data: {
+        clubId: actor.clubId,
+        actorId: actor.userId,
+        action: 'BOOKING_CANCELLED_BY_CLUB',
+        entity: 'booking',
+        entityId: id,
+        detail: { reason },
+      },
+    });
   }
 
   /** Used when an account closes. */
@@ -323,7 +362,10 @@ export class BookingsService implements PaidHandler {
     // The money came after the hold ended. The court still counts when it is free.
     const { clubId, courtId } = booking;
     const hours = hoursOf(booking);
-    if (await tx.bookingSlot.findFirst({ where: { courtId, startsAt: { in: hours } } })) {
+    if (
+      (await tx.bookingSlot.findFirst({ where: { courtId, startsAt: { in: hours } } })) ||
+      (await isClosed(tx, clubId, courtId, hours))
+    ) {
       return false;
     }
     await tx.bookingSlot.createMany({
@@ -348,9 +390,10 @@ export class BookingsService implements PaidHandler {
     });
   }
 
-  private async cancelRow(booking: Details) {
+  /** `reason` is given when the club cancels, and then the deposit always goes back. */
+  private async cancelRow(booking: Details, reason?: string) {
     const paid = depositOf(booking);
-    const refund = paid && this.refundable(booking) > 0;
+    const refund = paid && (!!reason || this.refundable(booking) > 0);
     const cancelled = await this.prisma.unscoped.$transaction(async (tx) => {
       // The status is part of the condition, so a payment that lands now is not lost.
       const { count } = await tx.booking.updateMany({
@@ -359,7 +402,12 @@ export class BookingsService implements PaidHandler {
       });
       if (count === 0) return false;
       await tx.bookingSlot.deleteMany({ where: { bookingId: booking.id } });
-      if (refund) await this.payments.addRefund(tx, paid, 'Cancelled by the member');
+      if (refund)
+        await this.payments.addRefund(
+          tx,
+          paid,
+          reason ? 'Cancelled by the club' : 'Cancelled by the member',
+        );
       return true;
     });
     if (!cancelled) {
@@ -375,8 +423,8 @@ export class BookingsService implements PaidHandler {
         clubId: booking.clubId,
         userId,
         type: 'BOOKING',
-        title: 'Booking cancelled',
-        body,
+        title: reason ? 'The club cancelled your booking' : 'Booking cancelled',
+        body: reason ? `${body}. ${reason}` : body,
         deepLink: id === booking.memberId ? `/bookings/${booking.id}` : '/book',
       });
     }
@@ -508,6 +556,21 @@ export class BookingsService implements PaidHandler {
     const of = (type: string) => parts.find((part) => part.type === type)?.value;
     return `${booking.court.name}, ${of('weekday')} ${of('day')} ${of('month')}`;
   }
+}
+
+/** The club closed the court for work during one of these hours. */
+async function isClosed(tx: Tx, clubId: string, courtId: string, hours: string[]) {
+  return !!(await tx.maintenanceWindow.findFirst({
+    where: {
+      clubId,
+      courtId,
+      cancelledAt: null,
+      OR: hours.map((hour) => ({
+        startsAt: { lt: new Date(Date.parse(hour) + HOUR) },
+        endsAt: { gt: new Date(hour) },
+      })),
+    },
+  }));
 }
 
 const notFound = () => new AppError('NOT_FOUND', 'This booking does not exist.');

@@ -6,6 +6,7 @@ import {
   recordResultSchema,
   reportInjurySchema,
   requestEquipmentSchema,
+  saveSeasonPlanSchema,
   saveAnalyticsSchema,
   saveAttendanceSchema,
   teamQuerySchema,
@@ -36,6 +37,14 @@ export const coachRoutes = [
   ),
   coach.delete('/coach/sessions/:id', {}, ({ s, actor, params }) =>
     s.plans.cancelSession(actor, params.id),
+  ),
+  coach.get('/coach/season', { query: teamQuerySchema }, ({ s, actor, query }) =>
+    s.seasons.forCoach(actor, query.team),
+  ),
+  coach.put(
+    '/coach/season',
+    { body: saveSeasonPlanSchema, limit: [60, TEN_MINUTES] },
+    ({ s, actor, body }) => s.seasons.savePlan(actor, body),
   ),
   coach.get('/coach/places', { query: placesQuerySchema }, ({ s, actor, query }) =>
     s.plans.places(actor, query),

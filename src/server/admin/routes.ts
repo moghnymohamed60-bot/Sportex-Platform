@@ -1,4 +1,16 @@
 import {
+  adjustSessionSchema,
+  adminWeekQuerySchema,
+  clubCancelBookingSchema,
+  movePlayerSchema,
+  operationsQuerySchema,
+  remindCoachSchema,
+  saveReportSchema,
+  saveSeasonSchema,
+  saveTeamSchema,
+  scheduleMaintenanceSchema,
+  seasonQuerySchema,
+  weeklyCourtSchema,
   orderEquipmentSchema,
   postNewsSchema,
   rejectRequestSchema,
@@ -64,6 +76,72 @@ export const adminRoutes = [
     { body: rejectRequestSchema, status: 200 },
     ({ s, actor, params, body }) => s.equipment.reject(actor, params.id, body.reason),
   ),
+  admin.get('/admin/teams', {}, ({ s, actor }) => s.teams.list(actor)),
+  admin.get('/admin/teams/:id', {}, ({ s, actor, params }) => s.teams.team(actor, params.id)),
+  admin.put('/admin/teams/:id', { body: saveTeamSchema }, ({ s, actor, params, body }) =>
+    s.teams.save(actor, params.id, body),
+  ),
+  admin.post(
+    '/admin/players/:id/move',
+    { body: movePlayerSchema, status: 200 },
+    ({ s, actor, params, body }) => s.teams.move(actor, params.id, body.teamId),
+  ),
+  admin.get('/admin/facilities', {}, ({ s, actor }) => s.maintenance.page(actor)),
+  admin.post('/admin/maintenance', { body: scheduleMaintenanceSchema }, ({ s, actor, body }) =>
+    s.maintenance.schedule(actor, body),
+  ),
+  admin.delete('/admin/maintenance/:id', {}, ({ s, actor, params }) =>
+    s.maintenance.cancel(actor, params.id),
+  ),
+  admin.post('/admin/bookings/:id/seen', { status: 200 }, ({ s, actor, params }) =>
+    s.maintenance.markSeen(actor, params.id),
+  ),
+  admin.post(
+    '/admin/bookings/:id/cancel',
+    { body: clubCancelBookingSchema, status: 200 },
+    ({ s, actor, params, body }) => s.bookings.cancelByClub(actor, params.id, body.reason),
+  ),
+  admin.get('/admin/sessions', { query: adminWeekQuerySchema }, ({ s, actor, query }) =>
+    s.schedule.week(actor, query),
+  ),
+  admin.get('/admin/sessions/:id', {}, ({ s, actor, params }) =>
+    s.schedule.session(actor, params.id),
+  ),
+  admin.put('/admin/sessions/:id', { body: adjustSessionSchema }, ({ s, actor, params, body }) =>
+    s.schedule.adjust(actor, params.id, body),
+  ),
+  admin.post('/admin/sessions/:id/cancel', { status: 200 }, ({ s, actor, params }) =>
+    s.schedule.cancel(actor, params.id),
+  ),
+  admin.get('/admin/season', { query: seasonQuerySchema }, ({ s, actor, query }) =>
+    s.seasons.page(actor, query),
+  ),
+  admin.post('/admin/seasons', { body: saveSeasonSchema }, ({ s, actor, body }) =>
+    s.seasons.save(actor, null, body),
+  ),
+  admin.put('/admin/seasons/:id', { body: saveSeasonSchema }, ({ s, actor, params, body }) =>
+    s.seasons.save(actor, params.id, body),
+  ),
+  admin.put('/admin/weekly/:id', { body: weeklyCourtSchema }, ({ s, actor, params, body }) =>
+    s.seasons.moveWeekly(actor, params.id, body.facilityId),
+  ),
+  admin.post('/admin/season-plans/:id/publish', { status: 200 }, ({ s, actor, params }) =>
+    s.seasons.publish(actor, params.id),
+  ),
+  admin.post(
+    '/admin/season-plans/remind',
+    { body: remindCoachSchema, limit: [20, HOUR], status: 200 },
+    ({ s, actor, body }) => s.seasons.remind(actor, body),
+  ),
+  admin.get('/admin/reports', { query: operationsQuerySchema }, ({ s, actor, query }) =>
+    s.reports.operations(actor, query),
+  ),
+  admin.post(
+    '/admin/reports',
+    { body: saveReportSchema, limit: [60, HOUR] },
+    ({ s, actor, body }) => s.reports.saveOperations(actor, body),
+  ),
+  admin.get('/admin/reports/:id', {}, ({ s, actor, params }) => s.reports.report(actor, params.id)),
   // Every post reaches each member, so an accident can't send hundreds.
   admin.post(
     '/admin/announcements',

@@ -1,5 +1,6 @@
 import { FacilitiesService } from './admin/facilities.service';
 import { OverviewService } from './admin/overview.service';
+import { TeamsService } from './admin/teams.service';
 import { AuthService } from './auth/auth.service';
 import { OtpService } from './auth/otp.service';
 import { SessionService } from './auth/session.service';
@@ -33,7 +34,10 @@ import { MockPaymentProvider } from './payments/mock.provider';
 import type { PaymentProvider } from './payments/payment-provider';
 import { PaymentsService } from './payments/payments.service';
 import { EquipmentService } from './operations/equipment.service';
+import { MaintenanceService } from './operations/maintenance.service';
 import { ReportsService } from './operations/reports.service';
+import { ScheduleService } from './operations/schedule.service';
+import { SeasonService } from './operations/season.service';
 import { PaymobProvider } from './payments/paymob.provider';
 import { SportsService } from './sports/sports.service';
 import { createStorage } from './storage/create-storage';
@@ -121,7 +125,11 @@ export function createServices(
   const recovery = new RecoveryService(db, member, notices, clock);
 
   const reports = new ReportsService(db, notifier, clock);
-  const overview = new OverviewService(db, clock);
+  const schedule = new ScheduleService(db, notifier, clock);
+  const seasons = new SeasonService(db, coach, notifier, clock);
+  const maintenance = new MaintenanceService(db, bookings, clock);
+  const teams = new TeamsService(db, notifier, clock);
+  const overview = new OverviewService(db, reports, clock);
   const facilities = new FacilitiesService(db, trips, news, notifier, clock);
 
   return {
@@ -154,6 +162,10 @@ export function createServices(
     medicalFiles,
     recovery,
     reports,
+    schedule,
+    seasons,
+    maintenance,
+    teams,
     overview,
     facilities,
   };

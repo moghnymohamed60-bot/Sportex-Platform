@@ -15,3 +15,5 @@ export * from './reports';
 export * from './admin';
 export * from './teams';
 export * from './operations';
+export * from './schedule';
+export * from './office';

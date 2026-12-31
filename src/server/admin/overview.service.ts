@@ -8,9 +8,11 @@ import {
 } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { Clock } from '../clock';
+import { dayText } from '../coach/text';
 import type { Prisma } from '../../generated/mysql/client';
 import { isoDay } from '../member/member-context';
 import { Database } from '../db/database';
+import { ReportsService } from '../operations/reports.service';
 import { visitLabel } from '../visitors/visitors.service';
 
 const shown = 6;
@@ -25,6 +27,7 @@ const atDesk = {
 export class OverviewService {
   constructor(
     private readonly prisma: Database,
+    private readonly reports: ReportsService,
     private readonly clock: Clock,
   ) {}
 
@@ -57,6 +60,12 @@ export class OverviewService {
       sessions,
       events,
       trips,
+      equipment,
+      bookings,
+      plans,
+      unread,
+      booked,
+      repairs,
     ] = await Promise.all([
       db.member.count({
         where: {
@@ -95,6 +104,30 @@ export class OverviewService {
       }),
       db.announcement.findMany({ where: { eventAt: during, deletedAt: null } }),
       db.trip.findMany({ where: { startsAt: during, status: 'OPEN', deletedAt: null } }),
+      db.equipmentRequest.findMany({
+        where: { status: 'WAITING' },
+        include: { item: true, coach: true },
+        ...oldest,
+      }),
+      db.booking.findMany({
+        where: { status: 'CONFIRMED', reviewedAt: null, startsAt: { gt: now } },
+        include: { court: true, member: true },
+        ...oldest,
+      }),
+      db.trainingPlan.findMany({
+        where: { status: 'READY' },
+        include: { team: { include: { sport: true, coach: true } }, season: true },
+        orderBy: { updatedAt: 'asc' },
+      }),
+      this.reports.unread(actor.clubId),
+      db.booking.findMany({
+        where: { status: 'CONFIRMED', startsAt: during },
+        include: { court: true, member: true },
+      }),
+      db.maintenanceWindow.findMany({
+        where: { startsAt: during, cancelledAt: null },
+        include: { court: true, facility: true },
+      }),
     ]);
     const requests: AdminOverview['requests'] = [
       ...registrations.map(({ id, member, team, createdAt }) => ({
@@ -125,6 +158,34 @@ export class OverviewService {
         from: member.fullName,
         at: createdAt.toISOString(),
       })),
+      ...equipment.map(({ id, item, quantity, coach, createdAt }) => ({
+        id,
+        kind: 'EQUIPMENT' as const,
+        title: `${item.name} × ${quantity}`,
+        from: coach.fullName,
+        at: createdAt.toISOString(),
+      })),
+      ...bookings.map(({ id, court, startsAt, member, createdAt }) => ({
+        id,
+        kind: 'BOOKING' as const,
+        title: `${court.name}, ${dayText(startsAt, club.timezone)}`,
+        from: member.fullName,
+        at: createdAt.toISOString(),
+      })),
+      ...unread.map(({ id, scope, by, sentAt }) => ({
+        id,
+        kind: 'REPORT' as const,
+        title: `Injury summary, ${scope ?? 'all teams'}`,
+        from: by,
+        at: sentAt,
+      })),
+      ...plans.map(({ id, team, season, updatedAt }) => ({
+        id,
+        kind: 'PLAN' as const,
+        title: `${season.name}, ${team.sport.name} ${shortTeamName(team.name)}`,
+        from: team.coach?.fullName ?? '',
+        at: updatedAt.toISOString(),
+      })),
     ];
     const agenda: AdminOverview['today'] = [
       ...sessions.map(({ id, startsAt, title, location, team }) => ({
@@ -145,6 +206,18 @@ export class OverviewService {
         title,
         place: meetingPoint,
       })),
+      ...booked.map(({ id, startsAt, court, member }) => ({
+        id,
+        at: startsAt.toISOString(),
+        title: `Booking: ${member.fullName}`,
+        place: court.name,
+      })),
+      ...repairs.map(({ id, startsAt, details, court, facility }) => ({
+        id,
+        at: startsAt.toISOString(),
+        title: `Maintenance: ${details}`,
+        place: court?.name ?? facility?.name ?? null,
+      })),
     ];
     return {
       now: now.toISOString(),
@@ -155,6 +228,10 @@ export class OverviewService {
         VISITOR: visitorCount,
         SWITCH: switchCount,
         RENEWAL: renewalCount,
+        EQUIPMENT: equipment.length,
+        BOOKING: bookings.length,
+        REPORT: unread.length,
+        PLAN: plans.length,
       },
       requests: requests.sort((a, b) => a.at.localeCompare(b.at)).slice(0, shown),
       today: agenda.sort((a, b) => a.at.localeCompare(b.at)),

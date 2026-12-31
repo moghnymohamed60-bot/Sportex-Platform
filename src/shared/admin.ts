@@ -8,7 +8,16 @@ const name = z.string().trim().min(2, 'Write a name.').max(100);
 const money = z.number().int().min(0).max(100_000_00);
 const memberType = z.enum(['MAIN', 'AFFILIATE']);
 
-export const requestKinds = ['REGISTRATION', 'VISITOR', 'SWITCH', 'RENEWAL'] as const;
+export const requestKinds = [
+  'REGISTRATION',
+  'VISITOR',
+  'SWITCH',
+  'RENEWAL',
+  'EQUIPMENT',
+  'BOOKING',
+  'REPORT',
+  'PLAN',
+] as const;
 export const adminOverviewSchema = z.object({
   now: instant,
   admin: z.object({ fullName: z.string(), staffNo: z.string() }),

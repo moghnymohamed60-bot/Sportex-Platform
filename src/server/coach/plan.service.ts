@@ -19,6 +19,8 @@ import { COUNTED, percentOf } from '../member/player-numbers';
 import { nextSessions, sessionById, sessionsBetween } from '../member/sessions';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';
+import { placeTaken } from '../operations/places';
+import { cancelSession } from './cancel-session';
 import { clearancesAt, CoachContext, pickTeam, rosterOf } from './coach-context';
 import { leagueRow, matchesWithoutResult, matchRef, nextMatchOf } from './matches';
 import { dayText, timeText } from './text';
@@ -188,26 +190,7 @@ export class PlanService {
     if (!open) throw started();
     const { clubId } = actor;
     const { db, club, now } = await this.context.load(actor);
-    await this.prisma.unscoped.$transaction(async (tx) => {
-      await lockClub(tx, clubId);
-      await tx.session.update({
-        where: { id, clubId },
-        data: { cancelledAt: now, deletedAt: now },
-      });
-      await tx.match.updateMany({
-        where: { clubId, sessionId: id, status: 'SCHEDULED' },
-        data: { status: 'CANCELLED' },
-      });
-      await tx.auditLog.create({
-        data: {
-          clubId,
-          actorId: actor.userId,
-          action: 'SESSION_CANCELLED',
-          entity: 'session',
-          entityId: id,
-        },
-      });
-    });
+    await this.prisma.unscoped.$transaction((tx) => cancelSession(tx, { ...actor, id, now }));
     const roster = await rosterOf(db, team.id);
     const startsAt = new Date(session.startsAt);
     await this.tell(clubId, roster, {
@@ -306,20 +289,15 @@ export class PlanService {
         );
       }
       if (facility) {
-        const during = {
+        const taken = await placeTaken(tx, {
           clubId,
           facilityId: facility.id,
-          startsAt: { lt: endsAt },
-          endsAt: { gt: startsAt },
-        };
-        const [taken, repair] = await Promise.all([
-          tx.session.findFirst({
-            where: { ...during, deletedAt: null, id: changed ? { not: changed } : undefined },
-          }),
-          tx.maintenanceWindow.findFirst({ where: { ...during, cancelledAt: null } }),
-        ]);
-        if (taken || repair) {
-          const message = `${facility.name} is ${repair ? 'closed for maintenance' : 'booked'} at that time.`;
+          startsAt,
+          endsAt,
+          except: changed ? [changed] : [],
+        });
+        if (taken) {
+          const message = `${facility.name} is ${taken === 'MAINTENANCE' ? 'closed for maintenance' : 'booked'} at that time.`;
           throw new AppError('CONFLICT', message, { facilityId: message });
         }
       }
