@@ -12,6 +12,7 @@ export function startJobs(s: Services) {
     ['send refunds', 5 * MINUTE, () => s.payments.refundDue()],
     ['remind of check-ups', 15 * MINUTE, () => s.recovery.remind()],
     ['remove old uploads', 60 * MINUTE, () => s.switches.removeOldDrafts()],
+    ['remove unfinished medical files', 60 * MINUTE, () => s.medicalFiles.removeUnfinished()],
     ['remove deleted accounts', 60 * MINUTE, () => s.account.anonymiseDue()],
   ];
   const timers = jobs.map(([name, every, run]) => {

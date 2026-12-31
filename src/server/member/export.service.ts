@@ -116,6 +116,7 @@ export class ExportService {
         include: {
           doctor: true,
           questions: { orderBy: { id: 'asc' } },
+          files: { where: { status: 'READY' }, orderBy: { id: 'asc' } },
           recoveryPlans: { where: { sentAt: { not: null } }, orderBy: { id: 'asc' } },
         },
       }),
@@ -257,6 +258,7 @@ export class ExportService {
         until: at(row.closedAt),
         diagnosis: row.diagnosis,
         severity: row.severity,
+        files: row.files.map(({ fileName }) => fileName).join(', '),
         by: row.doctor.fullName,
       })),
       recoveryPlans: cases.flatMap((row) =>

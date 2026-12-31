@@ -17,6 +17,7 @@ import { ClamAvScanner, DemoScanner, type FileScanner } from './documents/file-s
 import { type EmailService, FileEmailService, SmtpEmailService } from './email/email.service';
 import { FamilyService } from './family/family.service';
 import { DoctorService } from './medical/doctor.service';
+import { MedicalFilesService } from './medical/medical-files.service';
 import { MedicalNotices } from './medical/medical-notices';
 import { RecoveryService } from './medical/recovery.service';
 import { AccountService } from './member/account.service';
@@ -32,6 +33,7 @@ import { MockPaymentProvider } from './payments/mock.provider';
 import type { PaymentProvider } from './payments/payment-provider';
 import { PaymentsService } from './payments/payments.service';
 import { EquipmentService } from './operations/equipment.service';
+import { ReportsService } from './operations/reports.service';
 import { PaymobProvider } from './payments/paymob.provider';
 import { SportsService } from './sports/sports.service';
 import { createStorage } from './storage/create-storage';
@@ -90,6 +92,7 @@ export function createServices(
   const sports = new SportsService(db, member, notifier, clock);
   const family = new FamilyService(member, notifier, clock);
   const visitors = new VisitorsService(config, db, member, notifier, clock);
+  const medicalFiles = new MedicalFilesService(db, storage, scanner, clock);
   const account = new AccountService(
     db,
     member,
@@ -99,6 +102,7 @@ export function createServices(
     trips,
     visitors,
     switches,
+    medicalFiles,
     auth,
     clock,
   );
@@ -113,9 +117,10 @@ export function createServices(
   const equipment = new EquipmentService(db, coach, notifier, clock);
 
   const notices = new MedicalNotices(db, notifier, clock);
-  const doctor = new DoctorService(db, notices, clock);
+  const doctor = new DoctorService(db, notices, medicalFiles, clock);
   const recovery = new RecoveryService(db, member, notices, clock);
 
+  const reports = new ReportsService(db, notifier, clock);
   const overview = new OverviewService(db, clock);
   const facilities = new FacilitiesService(db, trips, news, notifier, clock);
 
@@ -146,7 +151,9 @@ export function createServices(
     results,
     equipment,
     doctor,
+    medicalFiles,
     recovery,
+    reports,
     overview,
     facilities,
   };

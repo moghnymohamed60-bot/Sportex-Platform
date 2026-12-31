@@ -9,6 +9,9 @@ import {
   saveDiagnosisSchema,
   setClearanceSchema,
   taskDoneSchema,
+  injurySummaryQuerySchema,
+  sendInjurySummarySchema,
+  uploadMedicalFileSchema,
 } from '@/shared';
 import { parse } from '../http/dispatch';
 import { forRoles, HOUR } from '../http/route';
@@ -51,6 +54,28 @@ export const medicalRoutes = [
     '/doctor/questions/:id/answer',
     { body: answerSchema },
     ({ s, actor, params, body }) => s.doctor.answer(actor, params.id, body.answer),
+  ),
+  doctor.get('/doctor/cases/:id/suggestion', {}, ({ s, actor, params }) =>
+    s.doctor.suggestion(actor, params.id),
+  ),
+  doctor.post(
+    '/doctor/cases/:id/files',
+    { body: uploadMedicalFileSchema, limit: [60, HOUR] },
+    ({ s, actor, params, body }) => s.medicalFiles.start(actor, params.id, body),
+  ),
+  doctor.post('/doctor/files/:id/uploaded', { status: 200 }, ({ s, actor, params }) =>
+    s.medicalFiles.finish(actor, params.id),
+  ),
+  doctor.delete('/doctor/files/:id', {}, ({ s, actor, params }) =>
+    s.medicalFiles.remove(actor, params.id),
+  ),
+  doctor.get('/doctor/injury-summary', { query: injurySummaryQuerySchema }, ({ s, actor, query }) =>
+    s.reports.injuries(actor, query),
+  ),
+  doctor.post(
+    '/doctor/injury-summary',
+    { body: sendInjurySummarySchema, limit: [20, HOUR] },
+    ({ s, actor, body }) => s.reports.sendInjuries(actor, body),
   ),
 
   member.get('/recovery', { query: recoveryQuerySchema }, ({ s, actor, query }) =>

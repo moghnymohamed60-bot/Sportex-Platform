@@ -2265,7 +2265,8 @@
       "diagnosisPlaceholder": "For example lateral ankle sprain, grade 2",
       "severity": "Severity",
       "saveDiagnosis": "Save diagnosis",
-      "diagnosisSaved": "Diagnosis saved."
+      "diagnosisSaved": "Diagnosis saved.",
+      "diagnosisCheck": "Write the diagnosis."
     },
     "clearance": {
       "title": "Medical clearance",
@@ -2283,14 +2284,15 @@
     },
     "questions": {
       "title": "Questions from the player",
-      "note": "Answers show up in My Recovery in the app.",
+      "note": "The player reads your answer in My recovery.",
       "answer": "Your answer",
       "send": "Send answer",
-      "sent": "Answer sent to {name}."
+      "sent": "Answer sent to {name}.",
+      "check": "Write an answer."
     },
     "plan": {
       "title": "Recovery plan",
-      "note": "Write it in simple words. The player reads it in the app and confirms.",
+      "note": "Write it in simple words. The player reads it on the site and confirms.",
       "replaces": "The player keeps the plan they have until you send this one.",
       "sent": "Sent {at} by {name}",
       "confirmed": "Read and confirmed",
@@ -2338,7 +2340,8 @@
       "saveDraft": "Save draft",
       "draftSaved": "Draft saved. Only the medical team can see it.",
       "sentDone": "Plan sent. The player has been told.",
-      "privacy": "The coach sees the clearance only, never this plan."
+      "privacy": "The coach sees the clearance only, never this plan.",
+      "check": "Check this field."
     },
     "admin": {
       "trail": "Club Admin",
@@ -2759,5 +2762,106 @@
     "wallet": "Every Egyptian mobile number is approved, except 0100 000 0000.",
     "any": "Any future date and any 3 digits work.",
     "fill": "Use this card"
+  },
+  "doctor": {
+    "nav": {
+      "home": "Overview",
+      "inbox": "Injury Inbox",
+      "cases": "Diagnosis",
+      "advice": "Upload & Advice",
+      "reports": "Medical Reports"
+    },
+    "home": {
+      "title": "Medical desk",
+      "awaiting": "Awaiting clearance",
+      "awaitingHint": "Players not yet cleared",
+      "reports": "Reports this month",
+      "reportsHint": "Sent to Club Admin",
+      "queue": "Priority queue"
+    },
+    "inbox": {
+      "subtitle": "Read the coach’s report, then start the diagnosis.",
+      "list": "Inbox",
+      "cases": "See the open cases"
+    },
+    "cases": {
+      "title": "Diagnosis and treatment",
+      "subtitle": "Choose a case to record the diagnosis, the plan and the clearance.",
+      "none": "No open cases",
+      "noneClosedText": "A case closes when you clear the player."
+    },
+    "case": {
+      "record": "Medical record",
+      "lastCheck": "Last clearance decision",
+      "closedDone": "The case is closed.",
+      "questionsNote": "The player reads your answer in My recovery."
+    },
+    "advice": {
+      "title": "Medical files and advice",
+      "subtitle": "Add scans and letters to a case. The suggested plan is optional: you decide on treatment and clearance.",
+      "choose": "Case",
+      "show": "Show",
+      "files": "Medical files",
+      "count": "{count, plural, =0 {No files yet} one {# file} other {# files}}",
+      "upload": "Upload medical data",
+      "drop": "Choose a file or drop it here",
+      "uploading": "Uploading…",
+      "types": "PDF, JPG, PNG or WebP, up to 5 MB",
+      "uploaded": "File added to the case.",
+      "noFiles": "No files yet. Only the medical team can open them.",
+      "size": "{size} MB",
+      "open": "Open",
+      "openOne": "Open {name}",
+      "remove": "Remove",
+      "removeOne": "Remove {name}",
+      "removed": "File removed.",
+      "removeTitle": "Remove this file?",
+      "removeText": "{name} is deleted for good.",
+      "suggested": "Suggested plan",
+      "suggestedNote": "Standard steps for this body area, severity and history. It is not a diagnosis and does not read the files.",
+      "off": "Keep the player out of training until {date}.",
+      "start": "Start with: {tasks}.",
+      "check": "Before clearance, check: {check}.",
+      "decides": "Nothing is sent to the player. The plan becomes a draft that you can change.",
+      "accept": "Use as a draft",
+      "accepted": "The suggestion is now a draft. Check it before you send it.",
+      "skip": "Skip and go to the case",
+      "toCase": "Go to the case",
+      "hasDraft": "Draft exists",
+      "replaceTitle": "Replace the draft?",
+      "replaceText": "“{title}” ({from} – {to}) is replaced by the suggestion.",
+      "untitled": "Draft without a title",
+      "noSuggestion": "No suggestion for this case",
+      "noSuggestionText": "A suggestion needs an open case with an injury report from a coach."
+    },
+    "reports": {
+      "trail": "Doctor",
+      "title": "Medical report",
+      "subtitle": "Check the injury summary and send it to the Club Admin when it is needed.",
+      "scope": "Report scope",
+      "from": "From",
+      "to": "Until",
+      "team": "Team",
+      "all": "All teams",
+      "show": "Show these figures",
+      "content": "Totals only. No names and no diagnoses.",
+      "send": "Send report",
+      "sendTitle": "Send this report to the Club Admin?",
+      "sendText": "{scope}, {period}. The figures are kept as they are now.",
+      "back": "Back",
+      "done": "Medical summary sent to the Club Admin.",
+      "preview": "Injury summary",
+      "noTeams": "No team has players yet",
+      "sent": "Sent reports",
+      "sentBy": "Sent {at} by {name}",
+      "noneSent": "No report was sent yet",
+      "columns": {
+        "team": "Team",
+        "injuries": "Injuries",
+        "recovered": "Recovered",
+        "open": "Open",
+        "availability": "Availability"
+      }
+    }
   }
 }

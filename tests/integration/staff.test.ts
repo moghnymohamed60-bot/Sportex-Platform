@@ -3,6 +3,10 @@ import type { z } from 'zod';
 import { seedDemo } from '../../prisma/seed/seed.ts';
 import { createPrismaClient } from '@/server/db/client';
 import {
+  doctorDeskSchema,
+  injuryReportPageSchema,
+  medicalCaseSchema,
+  planSuggestionSchema,
   adminEquipmentSchema,
   coachAttendanceSchema,
   coachEquipmentSchema,
@@ -15,7 +19,7 @@ import {
   scheduleSchema,
   sessionAddedSchema,
 } from '@/shared';
-import { request, startApp, type TestApp } from './test-app';
+import { FakeStorage, request, startApp, type TestApp } from './test-app';
 
 const prisma = createPrismaClient(process.env.DATABASE_URL as string);
 const password = 'Test#1234';
@@ -26,6 +30,8 @@ let teamId: string;
 let coach: Caller;
 let admin: Caller;
 let haya: Caller;
+let doctor: Caller;
+let files: FakeStorage;
 
 type Caller = Awaited<ReturnType<typeof login>>;
 let lastIp = 0;
@@ -53,9 +59,10 @@ const latest = async (caller: Caller) =>
 beforeAll(async () => {
   await seedDemo(prisma, password);
   clubId = (await prisma.club.findFirstOrThrow({ where: { slug: 'gezira' } })).id;
-  ({ app } = startApp({ DEMO_NOW: SUNDAY.toISOString() }));
+  ({ app, files } = startApp({ DEMO_NOW: SUNDAY.toISOString() }));
   coach = await login('ahmed.samir@coach.gezira.club');
   admin = await login('admin@gezira.club');
+  doctor = await login('nour.hassan@doctor.gezira.club');
   haya = await login('haya.tanany@example.com');
   teamId = (await coach.read('coach/plan', coachPlanSchema)).team?.id ?? '';
 }, 60_000);
@@ -305,5 +312,88 @@ describe('equipment', () => {
       .post('admin/equipment/items')
       .send({ ...item, name: 'Ladders' })
       .expect(201);
+  });
+});
+
+describe('medical files, advice and reports', () => {
+  const zeinaCase = async () => {
+    const { queue } = await doctor.read('doctor/desk', doctorDeskSchema);
+    const item = queue.find(({ player }) => player.name === 'Zeina Mahmoud');
+    return item?.caseId
+      ? doctor.read(`doctor/cases/${item.caseId}`, medicalCaseSchema)
+      : medicalCaseSchema.parse(
+          (await doctor.post(`doctor/reports/${item?.reportId}/case`).expect(200)).body,
+        );
+  };
+  const send = async (caseId: string, content: string) => {
+    const { body } = await doctor
+      .post(`doctor/cases/${caseId}/files`)
+      .send({ fileName: 'ankle-xray.pdf', contentType: 'application/pdf' })
+      .expect(201);
+    const { key } = body.target;
+    const bytes = Buffer.from(content);
+    files.files.set(key, { size: bytes.length, contentType: 'application/pdf' });
+    files.contents.set(key, bytes);
+    return { id: body.id as string, key: key as string };
+  };
+
+  it('keeps a checked file with the case, and nobody else gets near it', async () => {
+    const { id } = await zeinaCase();
+    const bad = await send(id, 'not a pdf');
+    await doctor.post(`doctor/files/${bad.id}/uploaded`).expect(422);
+    expect(files.files.has(bad.key)).toBe(false);
+
+    const good = await send(id, '%PDF-1.7 scan');
+    expect((await zeinaCase()).files).toEqual([]);
+    await doctor.post(`doctor/files/${good.id}/uploaded`).expect(200);
+    expect((await zeinaCase()).files).toMatchObject([
+      { id: good.id, fileName: 'ankle-xray.pdf', by: 'Dr. Nour Hassan' },
+    ]);
+    for (const other of [coach, admin, haya]) {
+      await other.delete(`doctor/files/${good.id}`).expect(403);
+      await other.get(`doctor/cases/${id}/suggestion`).expect(403);
+      await other.get('doctor/injury-summary').expect(403);
+    }
+    await doctor.delete(`doctor/files/${good.id}`).expect(204);
+    expect(files.files.has(good.key)).toBe(false);
+    expect((await zeinaCase()).files).toEqual([]);
+  });
+
+  it('suggests a plan that stays a draft until the doctor sends it', async () => {
+    const { id } = await zeinaCase();
+    const { plan, points } = await doctor.read(
+      `doctor/cases/${id}/suggestion`,
+      planSuggestionSchema,
+    );
+    expect(plan.title).toBe('Your right ankle recovery plan');
+    expect(points.returnOn).toBe(plan.returnOn);
+    const before = await zeinaCase();
+    await doctor.put(`doctor/cases/${id}/plan`).send(plan).expect(200);
+    const after = await zeinaCase();
+    expect(after.draft?.title).toBe(plan.title);
+    expect(after.plan).toEqual(before.plan);
+    expect(after.clearance).toEqual(before.clearance);
+  });
+
+  it('sends totals to the office, without names', async () => {
+    const page = await doctor.read('doctor/injury-summary', injuryReportPageSchema);
+    expect([page.from, page.to]).toEqual(['2026-09-01', '2026-12-06']);
+    const under16 = page.rows.find(({ team }) => team === 'Basketball U16');
+    expect(under16).toMatchObject({ availability: 95 });
+    expect(under16?.injuries).toBe((under16?.open ?? 0) + (under16?.recovered ?? 0));
+    await doctor
+      .post('doctor/injury-summary')
+      .send({ from: '2026-12-06', to: '2026-12-01' })
+      .expect(400);
+    const { body } = await doctor
+      .post('doctor/injury-summary')
+      .send({ from: page.from, to: page.to })
+      .expect(201);
+    const kept = await prisma.report.findUniqueOrThrow({ where: { id: body.id } });
+    expect(JSON.stringify(kept.figures)).not.toMatch(/Zeina|sprain/i);
+    expect(await latest(admin)).toMatchObject({ deepLink: `/admin/reports/${body.id}` });
+    expect((await doctor.read('doctor/injury-summary', injuryReportPageSchema)).sent).toHaveLength(
+      1,
+    );
   });
 });

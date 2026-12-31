@@ -8,8 +8,10 @@ import {
   type InjuryReport,
   type MedicalCase,
   type PlanDraft,
+  type PlanSuggestion,
   type SaveDiagnosisInput,
   todayIn,
+  zonedToUtc,
 } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { clearancesAt } from '../coach/coach-context';
@@ -18,6 +20,7 @@ import { Clock } from '../clock';
 import { lockClub } from '../db/numbering';
 import type { Prisma } from '../../generated/mysql/client';
 import { Database } from '../db/database';
+import { MedicalFilesService } from './medical-files.service';
 import { MedicalNotices } from './medical-notices';
 import {
   caseItem,
@@ -32,6 +35,7 @@ import {
   sentPlan,
   stageOf,
 } from './medical-views';
+import { suggestPlan, suggestionPoints } from './suggestion';
 
 type Tx = Prisma.TransactionClient;
 const urgency: Record<CaseStage, number> = {
@@ -47,14 +51,21 @@ export class DoctorService {
   constructor(
     private readonly prisma: Database,
     private readonly notices: MedicalNotices,
+    private readonly files: MedicalFilesService,
     private readonly clock: Clock,
   ) {}
 
   async desk(actor: Actor): Promise<DoctorDesk> {
     const { db, club, doctor, now, today } = await this.load(actor);
-    const [reports, cases] = await Promise.all([
+    const [reports, cases, reportsThisMonth] = await Promise.all([
       db.injuryReport.findMany({ where: { status: 'SENT' }, include: medicalDetails.report }),
       db.medicalCase.findMany({ where: { status: 'OPEN' }, include: medicalDetails.case }),
+      db.report.count({
+        where: {
+          kind: 'INJURY_SUMMARY',
+          sentAt: { gte: zonedToUtc(`${today.slice(0, 7)}-01`, '00:00', club.timezone) },
+        },
+      }),
     ]);
     const memberIds = [
       ...reports.map((row) => row.player.memberId),
@@ -82,6 +93,7 @@ export class DoctorService {
         openCases: cases.length,
         onHold: new Set(memberIds.filter(onHold)).size,
         questions: queue.reduce((sum, item) => sum + item.questions, 0),
+        reportsThisMonth,
       },
       queue,
     };
@@ -151,7 +163,7 @@ export class DoctorService {
   async get(actor: Actor, id: string): Promise<MedicalCase> {
     const { db, club, now, today } = await this.load(actor);
     const row = await this.find(db, id);
-    const [clearances, earlier] = await Promise.all([
+    const [clearances, earlier, files] = await Promise.all([
       clearancesAt(db, [row.memberId], now),
       db.medicalCase.findMany({
         where: { memberId: row.memberId, id: { not: id } },
@@ -159,6 +171,7 @@ export class DoctorService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: 20,
       }),
+      this.files.ofCase(actor.clubId, id),
     ]);
     await logRead(db, actor, 'medical_case', id);
     const report = row.injuryReport;
@@ -201,7 +214,24 @@ export class DoctorService {
         })),
       },
       questions: row.questions.map(questionView),
+      files,
     };
+  }
+
+  /** Fixed steps for the hurt area. The player gets nothing until the doctor sends a plan. */
+  async suggestion(actor: Actor, id: string): Promise<PlanSuggestion> {
+    const { report, history, severity, today } = await this.get(actor, id);
+    if (!report) {
+      throw new AppError('CONFLICT', 'There is no injury report to base a suggestion on.');
+    }
+    const injury = {
+      bodyArea: report.bodyArea,
+      side: report.side,
+      severity,
+      repeat: history.some(({ sameArea }) => sameArea),
+      today,
+    };
+    return { points: suggestionPoints(injury), plan: suggestPlan(injury) };
   }
 
   async diagnose(actor: Actor, id: string, input: SaveDiagnosisInput): Promise<MedicalCase> {

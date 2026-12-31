@@ -269,6 +269,7 @@ model Club {
   coachComments            CoachComment[]
   injuryReports            InjuryReport[]
   medicalCases             MedicalCase[]
+  medicalFiles             MedicalFile[]
   recoveryPlans            RecoveryPlan[]
   recoveryTaskLogs         RecoveryTaskLog[]
   recoveryQuestions        RecoveryQuestion[]
@@ -428,6 +429,7 @@ model Staff {
   coachComments     CoachComment[]
   injuryReports     InjuryReport[]
   medicalCases      MedicalCase[]
+  medicalFiles      MedicalFile[]
   recoveryPlans     RecoveryPlan[]
   recoveryAnswers   RecoveryQuestion[]
   clearances        Clearance[]
@@ -1024,11 +1026,36 @@ model MedicalCase {
   doctor        Staff              @relation(fields: [doctorId], references: [id], onDelete: Restrict)
   recoveryPlans RecoveryPlan[]
   questions     RecoveryQuestion[]
+  files         MedicalFile[]
 
   @@index([memberId])
   @@index([doctorId])
   @@index([clubId, status])
   @@map("medical_cases")
+}
+
+/// Scans and letters that a doctor adds to a case. Kept apart from the membership documents.
+model MedicalFile {
+  id            String         @id @default(uuid(7)) @db.Char(36)
+  clubId        String         @map("club_id") @db.Char(36)
+  medicalCaseId String         @map("medical_case_id") @db.Char(36)
+  doctorId      String         @map("doctor_id") @db.Char(36)
+  fileKey       String         @unique @map("file_key")
+  fileName      String         @map("file_name")
+  mimeType      String         @map("mime_type") @db.VarChar(100)
+  sizeBytes     Int            @default(0) @map("size_bytes")
+  status        DocumentStatus @default(UPLOADING)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  club        Club        @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  medicalCase MedicalCase @relation(fields: [medicalCaseId], references: [id], onDelete: Restrict)
+  doctor      Staff       @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+
+  @@index([clubId])
+  @@index([medicalCaseId])
+  @@index([doctorId])
+  @@map("medical_files")
 }
 
 /// MEDICAL. sections holds roadmap, treatment, advice, check-up and questions.

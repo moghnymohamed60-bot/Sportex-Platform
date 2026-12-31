@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { bodyAreas, bodySides, clearanceStatuses } from './coach';
+import { documentFileTypes } from './membership';
 
 const day = z.iso.date();
 const instant = z.iso.datetime();
@@ -85,6 +86,8 @@ export const doctorDeskSchema = z.object({
     openCases: z.number(),
     onHold: z.number(),
     questions: z.number(),
+    /** Injury summaries sent to the club's office. */
+    reportsThisMonth: z.number(),
   }),
   /** What needs the doctor first comes first. */
   queue: z.array(caseItemSchema),
@@ -121,6 +124,16 @@ const questionSchema = z.object({
   answeredBy: z.string().nullable(),
   answeredAt: instant.nullable(),
 });
+const medicalFileSchema = z.object({
+  id: z.string(),
+  fileName: z.string(),
+  mimeType: z.string(),
+  sizeBytes: z.number(),
+  at: instant,
+  by: z.string(),
+  /** Works for an hour or two. */
+  url: z.string(),
+});
 const sentPlanSchema = planDraftSchema.extend({
   id: z.string(),
   sentAt: instant,
@@ -153,6 +166,16 @@ export const medicalCaseSchema = z.object({
   /** The plan the player reads now. */
   plan: sentPlanSchema.nullable(),
   questions: z.array(questionSchema),
+  files: z.array(medicalFileSchema),
+});
+/** What the club's standard steps for this area propose. The doctor decides. */
+export const planSuggestionSchema = z.object({
+  points: z.object({ returnOn: day, treatment: z.array(z.string()), check: z.string() }),
+  plan: planDraftSchema,
+});
+export const uploadMedicalFileSchema = z.object({
+  fileName: z.string().trim().min(1).max(150),
+  contentType: z.enum(documentFileTypes),
 });
 export const severities = ['Mild', 'Moderate', 'Severe'] as const;
 export const saveDiagnosisSchema = z.object({
@@ -214,6 +237,9 @@ export type CasePage = z.infer<typeof casePageSchema>;
 export type DoctorDesk = z.infer<typeof doctorDeskSchema>;
 export type InjuryReport = z.infer<typeof injuryReportSchema>;
 export type MedicalCase = z.infer<typeof medicalCaseSchema>;
+export type MedicalFileView = z.infer<typeof medicalFileSchema>;
+export type PlanSuggestion = z.infer<typeof planSuggestionSchema>;
+export type UploadMedicalFileInput = z.infer<typeof uploadMedicalFileSchema>;
 export type CaseQuestion = z.infer<typeof questionSchema>;
 export type SaveDiagnosisInput = z.infer<typeof saveDiagnosisSchema>;
 export type ClearanceStatus = (typeof clearanceStatuses)[number];

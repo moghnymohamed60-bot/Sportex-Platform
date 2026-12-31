@@ -16,6 +16,7 @@ import { AuthService } from '../auth/auth.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { AppError } from '../errors';
 import { Clock } from '../clock';
+import { MedicalFilesService } from '../medical/medical-files.service';
 import { SwitchService } from '../membership/switch.service';
 import { Database } from '../db/database';
 import { StorageService } from '../storage/storage.service';
@@ -49,6 +50,7 @@ export class AccountService {
     private readonly trips: TripsService,
     private readonly visitors: VisitorsService,
     private readonly switches: SwitchService,
+    private readonly medicalFiles: MedicalFilesService,
     private readonly auth: AuthService,
     private readonly clock: Clock,
   ) {}
@@ -179,7 +181,10 @@ export class AccountService {
     });
     for (const { id, member } of due) {
       if (member?.photoKey) await this.storage.remove(member.photoKey);
-      if (member) await this.switches.removeDocuments(member.id);
+      if (member) {
+        await this.switches.removeDocuments(member.id);
+        await this.medicalFiles.removeOf(member.id);
+      }
       await this.prisma.unscoped.$transaction(async (tx) => {
         if (member) {
           const ofMember = { memberId: member.id };

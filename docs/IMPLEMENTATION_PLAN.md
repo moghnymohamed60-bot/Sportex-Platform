@@ -158,8 +158,8 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 ### Phase 8: doctor and admin
 
-- [ ] Medical desk, inbox, diagnosis, uploads and recommendation, reports, clearance
-- [ ] My Recovery with confirmation
+- [x] Medical desk, inbox, diagnosis, uploads and recommendation, reports, clearance
+- [x] My Recovery with confirmation
 - [ ] Admin overview, players and teams, sessions, season schedule, reports, equipment, facilities, news, memberships
 - **Check:** workflow 8 passes. Tests show a coach cannot get a diagnosis from any route, and every medical read is logged.
 
