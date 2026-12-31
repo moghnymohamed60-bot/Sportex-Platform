@@ -59,9 +59,7 @@ export default async function VisitPage({ params }: PageProps<'/visitors/[id]'>)
                 {visit.nameAr}
               </p>
             )}
-            <p className="text-steel">
-              {t('visit.date', { date: f.longDay(visit.visitDate) })}
-            </p>
+            <p className="text-steel">{t('visit.date', { date: f.longDay(visit.visitDate) })}</p>
           </div>
           <VisitChip status={visit.status} />
         </div>
@@ -108,7 +106,11 @@ export default async function VisitPage({ params }: PageProps<'/visitors/[id]'>)
                       <span
                         className={cx(
                           'text-xs font-semibold',
-                          state === 'failed' ? 'text-red' : state === 'now' ? 'text-ink' : 'text-steel',
+                          state === 'failed'
+                            ? 'text-red'
+                            : state === 'now'
+                              ? 'text-ink'
+                              : 'text-steel',
                         )}
                       >
                         {t(`visit.state.${state}`)}

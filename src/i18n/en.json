@@ -1407,7 +1407,12 @@
     "mine": "View my booking",
     "policy": "Pay now, free cancellation up to 48 hours before departure",
     "policyLate": "This trip leaves in less than 48 hours, so it can’t be refunded",
-    "left": "This trip has already left."
+    "left": "This trip has already left.",
+    "subtitle": "Weekends and day trips with other members",
+    "details": "See the trip to {trip}",
+    "gallery": "More photos",
+    "duration": "Duration",
+    "includedNone": "Nothing extra is included"
   },
   "tripBook": {
     "title": "Book trip",
@@ -1457,7 +1462,10 @@
     "missing": {
       "title": "No trip chosen",
       "text": "Choose a trip first."
-    }
+    },
+    "summary": "Your booking",
+    "list": "Passengers",
+    "place": "Place"
   },
   "tripBooked": {
     "title": "You’re all set",

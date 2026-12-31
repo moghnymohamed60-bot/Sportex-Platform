@@ -49,6 +49,15 @@
   dialog::backdrop {
     background: rgb(16 24 45 / 0.5);
   }
+  @media print {
+    header,
+    footer {
+      display: none !important;
+    }
+    * {
+      print-color-adjust: exact;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     * {
       animation: none !important;

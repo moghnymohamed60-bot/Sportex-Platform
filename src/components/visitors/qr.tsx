@@ -1,7 +1,15 @@
 import QRCode from 'qrcode';
 
 /** A QR code as one drawing, sharp at every size and on paper. */
-export function Qr({ text, label, className }: { text: string; label: string; className?: string }) {
+export function Qr({
+  text,
+  label,
+  className,
+}: {
+  text: string;
+  label: string;
+  className?: string;
+}) {
   const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' });
   const path = Array.from(modules.data)
     .map((dark, index) =>
