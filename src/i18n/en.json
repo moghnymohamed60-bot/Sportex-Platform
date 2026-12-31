@@ -36,7 +36,8 @@
     "toStart": "Go to the start page",
     "check": "Check this field.",
     "optional": "{label} (optional)",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "print": "Print or save as PDF"
   },
   "states": {
     "error": {
@@ -1286,7 +1287,12 @@
     "until": "Your membership ends on {date}. Renew it to invite somebody for a later day.",
     "renew": "Renew membership",
     "conflict": "You already invited this person for this day.",
-    "yours": "Your invitations"
+    "yours": "Your invitations",
+    "birthDate": "Date of birth",
+    "dayRequired": "Choose the day of the visit.",
+    "ahead": "Everybody you invited for today or later",
+    "empty": "No invitations ahead",
+    "emptyText": "Invite a guest. The club checks the day and you get a QR pass to send."
   },
   "visit": {
     "title": "Invitation request",
@@ -1365,7 +1371,15 @@
     "gateText": "Hold this up to the scanner. If it can’t be read, the gate can type the code.",
     "message": "Your visitor pass for {date}: {url}",
     "copied": "The link is copied. You can paste it into a message.",
-    "failed": "That did not work. Please try again."
+    "failed": "That did not work. Please try again.",
+    "link": "Link to the pass",
+    "copy": "Copy link",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "messages": "Messages",
+    "shareText": "Send this link to your visitor. Everybody who has it can use the pass once.",
+    "gone": "This pass can’t be used",
+    "goneText": "It was used, cancelled, or its day has passed. Ask the member who invited you."
   },
   "trips": {
     "title": "Book a trip",
