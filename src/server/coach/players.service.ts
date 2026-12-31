@@ -1,11 +1,15 @@
 import {
   addDays,
+  ageOn,
+  todayIn,
   zonedToUtc,
   type CoachPlayer,
   type CoachPlayers,
+  type CoachSquad,
   type InjuryForm,
   type InjurySent,
   type PlayerRating,
+  type PlayerRow,
   type PlayerStats,
   type RatedSession,
   type ReportInjuryInput,
@@ -16,12 +20,14 @@ import { AppError } from '../errors';
 import { lockClub } from '../db/numbering';
 import type { PlayerStat } from '../../generated/mysql/client';
 import { PLAYED } from '../matches/league';
-import { averageRatingOf, COUNTED, percentOf } from '../member/player-numbers';
+import { isoDay } from '../member/member-context';
+import { averageOf, averageRatingOf, COUNTED, percentOf } from '../member/player-numbers';
+import { nextSessions } from '../member/sessions';
 import { NotifierService } from '../notifications/notifier.service';
 import type { ClubClient } from '../db/for-club';
 import { Database } from '../db/database';
 import { clearancesAt, CoachContext, rosterOf } from './coach-context';
-import { matchRef, withOpponent } from './matches';
+import { leagueRow, matchRef, withOpponent } from './matches';
 import { dayText } from './text';
 
 const LAST_MATCHES = 5;
@@ -58,38 +64,115 @@ export class PlayersService {
   ) {}
 
   async list(actor: Actor, teamId?: string): Promise<CoachPlayers> {
-    const { db, team, base, now } = await this.context.forTeam(actor, teamId);
-    if (!team) return { ...base, players: [] };
-    const roster = await rosterOf(db, team.id);
-    const [clearances, marks] = await Promise.all([
+    const { db, team, base, now, today } = await this.context.forTeam(actor, teamId);
+    return { ...base, players: team ? await this.rows(db, team.id, now, today) : [] };
+  }
+
+  /** The team at a glance: how it trains, plays and stands. */
+  async squad(actor: Actor, teamId?: string): Promise<CoachSquad> {
+    const { db, club, coach, team, base, now, today } = await this.context.forTeam(actor, teamId);
+    const empty = {
+      ...base,
+      coach: coach.fullName,
+      players: [],
+      league: null,
+      attendancePercent: null,
+      averageRating: null,
+      attendanceChange: null,
+      sessions: 0,
+      matches: 0,
+      upNext: [],
+    };
+    if (!team) return empty;
+    const month = `${today.slice(0, 7)}-01`;
+    const last = `${addDays(month, -1).slice(0, 7)}-01`;
+    const ofTeam = { teamId: team.id, deletedAt: null };
+    const [players, league, marks, sessions, matches, upNext] = await Promise.all([
+      this.rows(db, team.id, now, today),
+      leagueRow(db, team.id),
+      db.attendance.findMany({
+        where: { ...COUNTED, session: ofTeam },
+        select: { status: true, session: { select: { startsAt: true } } },
+      }),
+      db.session.count({ where: { ...ofTeam, type: { not: 'REST' }, endsAt: { lte: now } } }),
+      db.match.count({ where: { teamId: team.id, ...PLAYED } }),
+      nextSessions(db, [team.id], now, 3),
+    ]);
+    const percent = (rows: typeof marks) =>
+      percentOf(rows.filter(({ status }) => status === 'ATTENDED').length, rows.length);
+    const [thisMonth, lastMonth] = [month, last].map((wanted) =>
+      percent(
+        marks.filter(
+          ({ session }) =>
+            todayIn(club.timezone, session.startsAt).slice(0, 7) === wanted.slice(0, 7),
+        ),
+      ),
+    );
+    const rated = players.flatMap(({ averageRating }) => averageRating ?? []);
+    return {
+      ...empty,
+      players,
+      league,
+      attendancePercent: percent(marks),
+      averageRating: rated.length
+        ? Math.round(rated.reduce((sum, value) => sum + value, 0) / rated.length)
+        : null,
+      attendanceChange:
+        typeof thisMonth === 'number' && typeof lastMonth === 'number'
+          ? thisMonth - lastMonth
+          : null,
+      sessions,
+      matches,
+      upNext,
+    };
+  }
+
+  private async rows(
+    db: ClubClient,
+    teamId: string,
+    now: Date,
+    today: string,
+  ): Promise<PlayerRow[]> {
+    const roster = await rosterOf(db, teamId);
+    const [clearances, stats, marks] = await Promise.all([
       clearancesAt(
         db,
         roster.map((p) => p.memberId),
         now,
       ),
+      db.playerStat.findMany({
+        where: { playerId: { in: roster.map((p) => p.id) }, match: PLAYED },
+        select: { playerId: true, points: true, assists: true, ratingPercent: true },
+        orderBy: { match: { startsAt: 'desc' } },
+      }),
       db.attendance.groupBy({
         by: ['playerId', 'status'],
         where: { playerId: { in: roster.map((p) => p.id) }, ...COUNTED },
         _count: true,
       }),
     ]);
-    return {
-      ...base,
-      players: roster.map((player) => {
-        const own = marks.filter((mark) => mark.playerId === player.id);
-        return {
-          id: player.id,
-          name: player.member.fullName,
-          shirtNo: player.shirtNo,
-          position: player.position,
-          status: clearances.onHold(player.memberId) ? 'MEDICAL_HOLD' : 'CLEARED',
-          attendancePercent: percentOf(
-            own.find((mark) => mark.status === 'ATTENDED')?._count ?? 0,
-            own.reduce((sum, mark) => sum + mark._count, 0),
-          ),
-        };
-      }),
-    };
+    return roster.map((player) => {
+      const own = marks.filter((mark) => mark.playerId === player.id);
+      const played = stats.filter((row) => row.playerId === player.id);
+      const sum = (name: 'points' | 'assists') =>
+        played.reduce((total, row) => total + row[name], 0);
+      return {
+        id: player.id,
+        name: player.member.fullName,
+        shirtNo: player.shirtNo,
+        position: player.position,
+        status: clearances.onHold(player.memberId) ? 'MEDICAL_HOLD' : 'CLEARED',
+        attendancePercent: percentOf(
+          own.find((mark) => mark.status === 'ATTENDED')?._count ?? 0,
+          own.reduce((total, mark) => total + mark._count, 0),
+        ),
+        age: ageOn(today, isoDay(player.member.birthDate)),
+        matches: played.length,
+        points: sum('points'),
+        assists: sum('assists'),
+        averageRating: averageOf(played.flatMap((row) => row.ratingPercent ?? [])),
+      };
+    });
   }
 
   async get(actor: Actor, id: string): Promise<CoachPlayer> {

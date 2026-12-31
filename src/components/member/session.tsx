@@ -30,6 +30,11 @@ export function SessionCard({ session, children }: { session: Session; children?
             {f.dots(f.timeRange(session.startsAt, session.endsAt), session.location)}
           </p>
           {session.summary && <p className="text-sm text-steel">{session.summary}</p>}
+          {session.note && (
+            <p className="mt-1 text-sm font-semibold">
+              {t('session.note', { note: session.note })}
+            </p>
+          )}
         </div>
         {children}
       </div>

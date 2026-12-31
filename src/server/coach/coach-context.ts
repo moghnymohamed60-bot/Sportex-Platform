@@ -63,7 +63,7 @@ export function pickTeam(teams: TeamRef[], teamId?: string): TeamRef | null {
 export const rosterOf = (db: ClubClient, teamId: string) =>
   db.teamPlayer.findMany({
     where: { teamId, leftOn: null },
-    include: { member: { select: { id: true, fullName: true, userId: true } } },
+    include: { member: { select: { id: true, fullName: true, userId: true, birthDate: true } } },
     orderBy: [{ shirtNo: 'asc' }, { id: 'asc' }],
   });
 

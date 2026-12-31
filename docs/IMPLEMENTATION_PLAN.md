@@ -151,9 +151,9 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 ### Phase 7: coach
 
-- [ ] Home, training plan, attendance with override, equipment request
-- [ ] Players, analytics, squad dashboard, match results, standings
-- [ ] Injury notification
+- [x] Home, training plan, attendance with override, equipment request
+- [x] Players, analytics, squad dashboard, match results, standings
+- [x] Injury notification
 - **Check:** workflow 7 passes. A result changes the standings the member sees.
 
 ### Phase 8: doctor and admin

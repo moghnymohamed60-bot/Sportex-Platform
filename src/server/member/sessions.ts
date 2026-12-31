@@ -51,6 +51,7 @@ async function findSessions(
     location: row.location,
     summary: row.summary,
     drills: row.drills as Session['drills'],
+    note: row.note,
     teamName: `${row.team.sport.name} ${shortTeamName(row.team.name)}`,
     match: row.match && { opponent: row.match.opponentName, venue: row.match.venue },
   }));

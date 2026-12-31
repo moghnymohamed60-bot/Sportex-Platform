@@ -80,7 +80,18 @@ export const createSessionSchema = z
     from: clockTime.optional(),
     to: clockTime.optional(),
     location: z.string().trim().max(80).optional(),
-    drills: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
+    /** One of the club's own places. Nobody else can use it at that time. */
+    facilityId: z.uuid().optional(),
+    drills: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(60),
+          minutes: z.number().int().min(1).max(180).optional(),
+        }),
+      )
+      .max(12)
+      .default([]),
+    note: z.string().trim().max(300).optional(),
     notify: z.boolean().default(true),
     /** For a match. */
     opponentId: z.uuid().optional(),
@@ -94,11 +105,39 @@ export const createSessionSchema = z
     if (!value.to) need('to', 'Choose when it ends.');
     if (value.from && value.to && value.to <= value.from)
       need('to', 'The end must be after the start.');
-    if (!value.location) need('location', 'Enter the place.');
+    if (!value.location && !value.facilityId) need('location', 'Enter the place.');
     if (value.type !== 'MATCH') return;
     if (!value.opponentId) need('opponentId', 'Choose the opponent.');
     if (!value.venue) need('venue', 'Choose home or away.');
   });
+/** A session of the coach, as it can be changed. Null while it can't be. */
+export const coachSessionSchema = z.object({
+  now: instant,
+  today: day,
+  team: teamRefSchema,
+  session: sessionSchema,
+  facilityId: z.string().nullable(),
+  /** It has not started yet. */
+  open: z.boolean(),
+});
+
+export const placesQuerySchema = z.object({
+  day,
+  from: clockTime,
+  to: clockTime,
+  /** The session that is being changed does not stand in its own way. */
+  except: z.uuid().optional(),
+});
+/** The club's halls, gym and pool, and whether each is free at one time. */
+export const placesSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      state: z.enum(['FREE', 'BOOKED', 'MAINTENANCE']),
+    }),
+  ),
+});
 export const sessionAddedSchema = z.object({ session: sessionSchema, notified: z.number() });
 
 export const attendanceMarks = ['ATTENDED', 'ABSENT'] as const;
@@ -116,14 +155,23 @@ export const coachAttendanceSchema = base.extend({
       id: z.string(),
       name: z.string(),
       shirtNo: z.number().nullable(),
-      /** On medical hold when the session starts: always excused. */
+      /** On medical hold when the session starts. Excused, unless the coach gave a reason. */
       excused: z.boolean(),
       mark: z.enum(attendanceMarks).nullable(),
     }),
   ),
 });
 export const saveAttendanceSchema = z.object({
-  marks: z.array(z.object({ playerId: z.uuid(), status: z.enum(attendanceMarks) })).max(200),
+  marks: z
+    .array(
+      z.object({
+        playerId: z.uuid(),
+        status: z.enum(attendanceMarks),
+        /** Why a player on medical hold is marked all the same. */
+        reason: z.string().trim().min(5).max(300).optional(),
+      }),
+    )
+    .max(200),
 });
 export const attendanceSavedSchema = z.object({
   session: sessionRef,
@@ -139,8 +187,27 @@ const playerRef = z.object({
   position: z.string().nullable(),
   status: clearance,
   attendancePercent: z.number().nullable(),
+  age: z.number(),
+  matches: z.number(),
+  points: z.number(),
+  assists: z.number(),
+  averageRating: z.number().nullable(),
 });
 export const coachPlayersSchema = base.extend({ players: z.array(playerRef) });
+
+export const coachSquadSchema = base.extend({
+  coach: z.string(),
+  players: z.array(playerRef),
+  league: leagueRowSchema.nullable(),
+  attendancePercent: z.number().nullable(),
+  averageRating: z.number().nullable(),
+  /** Attendance this month minus last month. */
+  attendanceChange: z.number().nullable(),
+  /** Sessions that took place, and matches with a result. */
+  sessions: z.number(),
+  matches: z.number(),
+  upNext: z.array(sessionSchema),
+});
 
 const count = z.number().int().min(0).max(200);
 export const statsSchema = z
@@ -269,7 +336,9 @@ export const coachResultsSchema = base.extend({
 });
 const scorerSchema = z.object({
   playerId: z.uuid(),
-  points: z.number().int().min(1).max(200),
+  points: z.number().int().min(0).max(200),
+  /** Left as they are when they are not sent. */
+  assists: count.optional(),
 });
 export const coachMatchSchema = z.object({
   now: instant,
@@ -312,6 +381,11 @@ export type CoachPlan = z.infer<typeof coachPlanSchema>;
 export type SessionType = (typeof sessionTypes)[number];
 export type CreateSessionInput = z.output<typeof createSessionSchema>;
 export type SessionAdded = z.infer<typeof sessionAddedSchema>;
+export type CoachSession = z.infer<typeof coachSessionSchema>;
+export type PlacesQuery = z.infer<typeof placesQuerySchema>;
+export type Places = z.infer<typeof placesSchema>;
+export type CoachSquad = z.infer<typeof coachSquadSchema>;
+export type PlayerRow = CoachPlayers['players'][number];
 export type AttendanceMark = (typeof attendanceMarks)[number];
 export type CoachAttendance = z.infer<typeof coachAttendanceSchema>;
 export type SaveAttendanceInput = z.infer<typeof saveAttendanceSchema>;

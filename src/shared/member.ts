@@ -68,6 +68,8 @@ export const sessionSchema = z.object({
   location: z.string().nullable(),
   summary: z.string().nullable(),
   drills: z.array(drillSchema),
+  /** What the coach wants the players to know. */
+  note: z.string().nullable(),
   teamName: z.string(),
   /** The league fixture, for a match session. */
   match: z.object({ opponent: z.string(), venue: z.enum(['HOME', 'AWAY']) }).nullable(),

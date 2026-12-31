@@ -13,3 +13,4 @@ export * from './coach';
 export * from './medical';
 export * from './admin';
 export * from './teams';
+export * from './operations';

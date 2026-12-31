@@ -2,8 +2,10 @@ import {
   attendanceQuerySchema,
   coachPlanQuerySchema,
   createSessionSchema,
+  placesQuerySchema,
   recordResultSchema,
   reportInjurySchema,
+  requestEquipmentSchema,
   saveAnalyticsSchema,
   saveAttendanceSchema,
   teamQuerySchema,
@@ -26,6 +28,18 @@ export const coachRoutes = [
     { body: createSessionSchema, limit: [60, TEN_MINUTES] },
     ({ s, actor, body }) => s.plans.addSession(actor, body),
   ),
+  coach.get('/coach/sessions/:id', {}, ({ s, actor, params }) => s.plans.session(actor, params.id)),
+  coach.put(
+    '/coach/sessions/:id',
+    { body: createSessionSchema, limit: [60, TEN_MINUTES] },
+    ({ s, actor, params, body }) => s.plans.changeSession(actor, params.id, body),
+  ),
+  coach.delete('/coach/sessions/:id', {}, ({ s, actor, params }) =>
+    s.plans.cancelSession(actor, params.id),
+  ),
+  coach.get('/coach/places', { query: placesQuerySchema }, ({ s, actor, query }) =>
+    s.plans.places(actor, query),
+  ),
   coach.get('/coach/attendance', { query: attendanceQuerySchema }, ({ s, actor, query }) =>
     s.attendance.sheet(actor, query.team, query.session),
   ),
@@ -36,6 +50,21 @@ export const coachRoutes = [
   ),
   coach.get('/coach/players', { query: teamQuerySchema }, ({ s, actor, query }) =>
     s.players.list(actor, query.team),
+  ),
+  coach.get('/coach/squad', { query: teamQuerySchema }, ({ s, actor, query }) =>
+    s.players.squad(actor, query.team),
+  ),
+  coach.get('/coach/standings', { query: teamQuerySchema }, ({ s, actor, query }) =>
+    s.results.standings(actor, query.team),
+  ),
+  coach.get('/coach/equipment', {}, ({ s, actor }) => s.equipment.forCoach(actor)),
+  coach.post(
+    '/coach/equipment/requests',
+    { body: requestEquipmentSchema, limit: [30, TEN_MINUTES] },
+    ({ s, actor, body }) => s.equipment.request(actor, body),
+  ),
+  coach.post('/coach/equipment/requests/:id/cancel', { status: 200 }, ({ s, actor, params }) =>
+    s.equipment.cancel(actor, params.id),
   ),
   coach.get('/coach/players/:id', {}, ({ s, actor, params }) => s.players.get(actor, params.id)),
   coach.put(

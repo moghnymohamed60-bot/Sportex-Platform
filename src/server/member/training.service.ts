@@ -9,7 +9,8 @@ import {
 } from '@/shared';
 import type { Actor } from '../auth/actor';
 import { Clock } from '../clock';
-import { leagueOf, leagueTable, PLAYED, type PlayedRow, resultOf } from '../matches/league';
+import { PLAYED, type PlayedRow, resultOf } from '../matches/league';
+import { leagueView } from '../matches/league-view';
 import { COUNTED, percentOf } from './player-numbers';
 import { isoDay, MemberContext, pickPlayer, teamRef } from './member-context';
 import { nextSessions, sessionsBetween } from './sessions';
@@ -17,7 +18,6 @@ import { nextSessions, sessionsBetween } from './sessions';
 const RATED_MATCHES = 6;
 const LAST_GAMES = 5;
 const UP_NEXT = 3;
-const SCORERS = 8;
 
 const average = (values: number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
@@ -168,76 +168,9 @@ export class TrainingService {
     const { db, member, players, teams } = await this.context.load(actor);
     const base = { now: now.toISOString(), teams };
     const player = pickPlayer(players, teamId);
-    const own = player && (await leagueOf(db, player.teamId));
-    if (!own) return { ...base, league: null };
-
-    const { competition } = own;
-    const inLeague = { competitionId: competition.id };
-    const ourMatches = { ...inLeague, teamId: player.teamId };
-    const [table, next, last] = await Promise.all([
-      leagueTable(db, competition),
-      db.match.findFirst({
-        where: { ...ourMatches, status: 'SCHEDULED', startsAt: { gt: now } },
-        orderBy: { startsAt: 'asc' },
-      }),
-      db.match.findMany({
-        where: { ...ourMatches, ...PLAYED },
-        include: { matchScorers: { include: { player: { include: { member: true } } } } },
-        orderBy: { startsAt: 'desc' },
-        take: LAST_GAMES,
-      }),
-    ]);
-    const lastMeeting =
-      next?.opponentEntryId &&
-      (await db.match.findFirst({
-        where: { ...ourMatches, ...PLAYED, opponentEntryId: next.opponentEntryId },
-        orderBy: { startsAt: 'desc' },
-      }));
-
-    const scorers = new Map<string, NonNullable<Standings['league']>['scorers'][number]>();
-    for (const row of last.flatMap((match) => match.matchScorers)) {
-      const known = scorers.get(row.playerId);
-      if (known) known.points += row.points;
-      else {
-        scorers.set(row.playerId, {
-          playerId: row.playerId,
-          name: row.player.member.fullName,
-          position: row.player.position,
-          points: row.points,
-          you: row.player.memberId === member.id,
-        });
-      }
-    }
     return {
       ...base,
-      league: {
-        team: teamRef(player),
-        name: competition.name,
-        season: competition.season,
-        playoffPlaces: competition.playoffPlaces,
-        relegationPlaces: competition.relegationPlaces,
-        pointsWin: competition.pointsWin,
-        table: table.map((row) => ({ ...row, own: row.entryId === own.id })),
-        nextMatch: next && {
-          startsAt: next.startsAt.toISOString(),
-          location: next.location,
-          venue: next.venue,
-          round: next.round,
-          opponent: next.opponentName,
-          opponentEntryId: next.opponentEntryId,
-          lastMeeting: lastMeeting ? resultOf(lastMeeting as PlayedRow) : null,
-        },
-        results: last.map((match) => {
-          const [top] = match.matchScorers.toSorted((a, b) => b.points - a.points);
-          return {
-            ...resultOf(match as PlayedRow),
-            topScorer: top ? { name: top.player.member.fullName, points: top.points } : null,
-          };
-        }),
-        scorers: [...scorers.values()]
-          .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
-          .slice(0, SCORERS),
-      },
+      league: player && (await leagueView(db, teamRef(player), now, member.id)),
     };
   }
 }

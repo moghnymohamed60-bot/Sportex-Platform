@@ -1,8 +1,16 @@
-import type { CoachMatch, CoachResults, RecordResultInput, ResultSaved } from '@/shared';
+import type {
+  CoachMatch,
+  CoachResults,
+  RecordResultInput,
+  ResultSaved,
+  Standings,
+  TeamRef,
+} from '@/shared';
 import type { Actor } from '../auth/actor';
 import { AppError } from '../errors';
 import { lockClub } from '../db/numbering';
 import { PLAYED } from '../matches/league';
+import { leagueView } from '../matches/league-view';
 import { NotifierService } from '../notifications/notifier.service';
 import { Database } from '../db/database';
 import { CoachContext, rosterOf } from './coach-context';
@@ -44,6 +52,17 @@ export class ResultsService {
     };
   }
 
+  /** The same league page that the players see. */
+  async standings(actor: Actor, teamId?: string): Promise<Standings & { team: TeamRef | null }> {
+    const { db, team, teams, now } = await this.context.forTeam(actor, teamId);
+    return {
+      now: now.toISOString(),
+      teams,
+      team,
+      league: team && (await leagueView(db, team, now)),
+    };
+  }
+
   private async load(actor: Actor, id: string) {
     const loaded = await this.context.load(actor);
     const match = await loaded.db.match.findFirst({
@@ -56,6 +75,7 @@ export class ResultsService {
         ...withOpponent,
         competition: true,
         matchScorers: { orderBy: [{ points: 'desc' }, { id: 'asc' }] },
+        playerStats: { where: { OR: [{ points: { gt: 0 } }, { assists: { gt: 0 } }] } },
       },
     });
     const team = loaded.teams.find(({ id: teamId }) => teamId === match?.teamId);
@@ -67,6 +87,14 @@ export class ResultsService {
     const { match, team, roster, now, today } = await this.load(actor, id);
     const { competition } = match;
     const known = new Set(roster.map((player) => player.id));
+    const assistsOf = new Map(match.playerStats.map((row) => [row.playerId, row.assists]));
+    const scored = new Set(match.matchScorers.map(({ playerId }) => playerId));
+    const contributions = [
+      ...match.matchScorers.map(({ playerId, points }) => ({ playerId, points })),
+      ...match.playerStats
+        .filter(({ playerId }) => !scored.has(playerId))
+        .map(({ playerId }) => ({ playerId, points: 0 })),
+    ].map((row) => ({ ...row, assists: assistsOf.get(row.playerId) ?? 0 }));
     return {
       now: now.toISOString(),
       today,
@@ -81,9 +109,7 @@ export class ResultsService {
         draw: competition.pointsDraw,
         loss: competition.pointsLoss,
       },
-      scorers: match.matchScorers
-        .filter(({ playerId }) => known.has(playerId))
-        .map(({ playerId, points }) => ({ playerId, points })),
+      scorers: contributions.filter(({ playerId }) => known.has(playerId)),
       playerOfMatchId:
         match.playerOfMatchId && known.has(match.playerOfMatchId) ? match.playerOfMatchId : null,
       note: match.teamNote,
@@ -125,17 +151,19 @@ export class ResultsService {
       const ofRoster = { clubId, matchId: id, playerId: { in: ids } };
       await tx.matchScorer.deleteMany({ where: ofRoster });
       await tx.matchScorer.createMany({
-        data: scorers.map((scorer) => ({ clubId, matchId: id, ...scorer })),
+        data: scorers
+          .filter(({ points }) => points > 0)
+          .map(({ playerId, points }) => ({ clubId, matchId: id, playerId, points })),
       });
       await tx.playerStat.updateMany({
         where: { ...ofRoster, playerId: { in: ids, notIn: scorers.map((s) => s.playerId) } },
         data: { points: 0 },
       });
-      for (const { playerId, points } of scorers) {
+      for (const { playerId, points, assists } of scorers) {
         await tx.playerStat.upsert({
           where: { matchId_playerId: { matchId: id, playerId } },
-          create: { clubId, matchId: id, playerId, points },
-          update: { points },
+          create: { clubId, matchId: id, playerId, points, assists },
+          update: { points, assists },
         });
       }
       return status !== 'PLAYED';

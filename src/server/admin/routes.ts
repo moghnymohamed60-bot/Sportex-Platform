@@ -1,4 +1,12 @@
-import { postNewsSchema, saveCourtSchema, savePlanSchema, saveTripSchema } from '@/shared';
+import {
+  orderEquipmentSchema,
+  postNewsSchema,
+  rejectRequestSchema,
+  saveCourtSchema,
+  saveEquipmentSchema,
+  savePlanSchema,
+  saveTripSchema,
+} from '@/shared';
 import { forRoles, HOUR } from '../http/route';
 
 const admin = forRoles('ADMIN');
@@ -30,6 +38,31 @@ export const adminRoutes = [
   ),
   admin.post('/admin/trips/:id/cancel', { status: 200 }, ({ s, actor, params }) =>
     s.facilities.cancelTrip(actor, params.id),
+  ),
+  admin.get('/admin/equipment', {}, ({ s, actor }) => s.equipment.forAdmin(actor)),
+  admin.post('/admin/equipment/items', { body: saveEquipmentSchema }, ({ s, actor, body }) =>
+    s.equipment.saveItem(actor, null, body),
+  ),
+  admin.put(
+    '/admin/equipment/items/:id',
+    { body: saveEquipmentSchema },
+    ({ s, actor, params, body }) => s.equipment.saveItem(actor, params.id, body),
+  ),
+  admin.post('/admin/equipment/requests/:id/confirm', { status: 200 }, ({ s, actor, params }) =>
+    s.equipment.confirm(actor, params.id),
+  ),
+  admin.post(
+    '/admin/equipment/requests/:id/order',
+    { body: orderEquipmentSchema, status: 200 },
+    ({ s, actor, params, body }) => s.equipment.order(actor, params.id, body.quantity),
+  ),
+  admin.post('/admin/equipment/requests/:id/receive', { status: 200 }, ({ s, actor, params }) =>
+    s.equipment.receive(actor, params.id),
+  ),
+  admin.post(
+    '/admin/equipment/requests/:id/reject',
+    { body: rejectRequestSchema, status: 200 },
+    ({ s, actor, params, body }) => s.equipment.reject(actor, params.id, body.reason),
   ),
   // Every post reaches each member, so an accident can't send hundreds.
   admin.post(

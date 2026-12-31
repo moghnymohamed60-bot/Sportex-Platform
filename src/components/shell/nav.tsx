@@ -12,15 +12,17 @@ export interface NavItem {
   /** Other addresses that belong to this item. */
   also?: string[];
   icon?: IconName;
+  /** The pages below it do not belong to it. */
+  exact?: boolean;
 }
 const inside = (path: string, start: string) => path === start || path.startsWith(`${start}/`);
 
 /** The item with the longest address that fits, so /coach does not win over /coach/plan. */
 function currentOf(items: NavItem[], path: string) {
   let best: { href: string; length: number } | undefined;
-  for (const { href, also = [] } of items) {
+  for (const { href, also = [], exact } of items) {
     for (const start of [href, ...also]) {
-      if (inside(path, start) && start.length > (best?.length ?? 0)) {
+      if ((exact ? path === start : inside(path, start)) && start.length > (best?.length ?? 0)) {
         best = { href, length: start.length };
       }
     }

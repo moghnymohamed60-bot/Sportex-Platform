@@ -31,6 +31,7 @@ import { NotifierService } from './notifications/notifier.service';
 import { MockPaymentProvider } from './payments/mock.provider';
 import type { PaymentProvider } from './payments/payment-provider';
 import { PaymentsService } from './payments/payments.service';
+import { EquipmentService } from './operations/equipment.service';
 import { PaymobProvider } from './payments/paymob.provider';
 import { SportsService } from './sports/sports.service';
 import { createStorage } from './storage/create-storage';
@@ -109,6 +110,8 @@ export function createServices(
   const players = new PlayersService(db, coach, notifier);
   const results = new ResultsService(db, coach, notifier);
 
+  const equipment = new EquipmentService(db, coach, notifier, clock);
+
   const notices = new MedicalNotices(db, notifier, clock);
   const doctor = new DoctorService(db, notices, clock);
   const recovery = new RecoveryService(db, member, notices, clock);
@@ -141,6 +144,7 @@ export function createServices(
     attendance,
     players,
     results,
+    equipment,
     doctor,
     recovery,
     overview,

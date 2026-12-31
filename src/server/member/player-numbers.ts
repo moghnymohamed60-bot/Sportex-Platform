@@ -18,6 +18,11 @@ export async function averageRatingOf(db: ClubClient, playerId: string): Promise
     orderBy: { match: { startsAt: 'desc' } },
     take: RATED_MATCHES,
   });
-  const sum = rows.reduce((total, row) => total + (row.ratingPercent ?? 0), 0);
-  return rows.length ? Math.round(sum / rows.length) : null;
+  return averageOf(rows.flatMap((row) => row.ratingPercent ?? []));
+}
+
+/** The same over ratings that are at hand, newest first. */
+export function averageOf(ratings: number[]): number | null {
+  const last = ratings.slice(0, RATED_MATCHES);
+  return last.length ? Math.round(last.reduce((sum, value) => sum + value, 0) / last.length) : null;
 }

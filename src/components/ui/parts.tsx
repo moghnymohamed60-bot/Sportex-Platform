@@ -402,7 +402,7 @@ export const Table = ({
   children: ReactNode;
 }) => (
   <div
-    className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
+    className="relative -mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
     tabIndex={0}
     role="region"
     aria-label={label}

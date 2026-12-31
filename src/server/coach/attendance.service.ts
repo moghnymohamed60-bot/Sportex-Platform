@@ -83,7 +83,7 @@ export class AttendanceService {
     sessionId: string,
     { marks }: SaveAttendanceInput,
   ): Promise<AttendanceSaved> {
-    const { db, club, teams, today } = await this.context.load(actor);
+    const { db, club, coach, teams, today } = await this.context.load(actor);
     const { clubId } = actor;
     const session = await db.session.findFirst({
       where: {
@@ -104,23 +104,28 @@ export class AttendanceService {
       roster.map((p) => p.memberId),
       session.startsAt,
     );
-    const marked = new Map(marks.map((mark) => [mark.playerId, mark.status]));
+    const before = new Map(
+      (await db.attendance.findMany({ where: { sessionId } })).map((m) => [m.playerId, m.status]),
+    );
+    const marked = new Map(marks.map((mark) => [mark.playerId, mark]));
     const known = new Set(roster.map((player) => player.id));
     if (marked.size < marks.length || marks.some((mark) => !known.has(mark.playerId))) {
       throw new AppError('VALIDATION_FAILED', 'The list does not match your team.');
     }
     const rows = roster.map((player) => {
       const onHold = clearances.onHold(player.memberId);
-      const status: AttendanceStatus | undefined = onHold
-        ? 'EXCUSED_MEDICAL'
-        : marked.get(player.id);
-      if (!status) throw new AppError('VALIDATION_FAILED', 'Mark every player first.');
-      return { player, status };
+      const mark = marked.get(player.id);
+      if (!mark && !onHold) throw new AppError('VALIDATION_FAILED', 'Mark every player first.');
+      // A mark against the doctor's hold needs a reason once. Without one the player is excused.
+      const known = mark && before.get(player.id) === mark.status;
+      const status: AttendanceStatus =
+        mark && (!onHold || mark.reason || known) ? mark.status : 'EXCUSED_MEDICAL';
+      const override = onHold && status !== 'EXCUSED_MEDICAL' && !known ? mark?.reason : undefined;
+      return { player, status, override };
     });
 
-    const before = await this.prisma.unscoped.$transaction(async (tx) => {
+    await this.prisma.unscoped.$transaction(async (tx) => {
       await lockClub(tx, clubId);
-      const old = await tx.attendance.findMany({ where: { clubId, sessionId } });
       await tx.attendance.deleteMany({
         where: { clubId, sessionId, playerId: { in: [...known] } },
       });
@@ -132,8 +137,38 @@ export class AttendanceService {
           status,
         })),
       });
-      return new Map(old.map((mark) => [mark.playerId, mark.status]));
+      for (const { player, status, override } of rows) {
+        if (!override) continue;
+        await tx.auditLog.create({
+          data: {
+            clubId,
+            actorId: actor.userId,
+            action: 'MEDICAL_EXCUSE_OVERRIDDEN',
+            entity: 'session',
+            entityId: sessionId,
+            detail: { playerId: player.id, status, reason: override },
+          },
+        });
+      }
     });
+
+    const trained = rows.filter(({ status, override }) => override && status === 'ATTENDED');
+    if (trained.length) {
+      // The doctor who set the hold has to know that the player trained.
+      const doctors = await db.staff.findMany({ where: { role: 'DOCTOR', deletedAt: null } });
+      for (const { player, override } of trained) {
+        for (const { userId } of doctors) {
+          await this.notifier.send({
+            clubId,
+            userId,
+            type: 'MEDICAL',
+            title: `${player.member.fullName} trained on medical hold`,
+            body: `${coach.fullName}, ${dayText(session.startsAt, club.timezone)}: ${override}`,
+            deepLink: '/doctor',
+          });
+        }
+      }
+    }
 
     for (const { player, status } of rows) {
       // Saving the same list again does not send a second notice.

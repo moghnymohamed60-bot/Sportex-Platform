@@ -74,7 +74,7 @@ const session = (teamId: string, change: object = {}) => ({
   from: '17:00',
   to: '18:30',
   location: 'Indoor Hall 2',
-  drills: ['Free throw routine', 'Shooting form'],
+  drills: [{ name: 'Free throw routine', minutes: 15 }, { name: 'Shooting form' }],
   notify: true,
   ...change,
 });
