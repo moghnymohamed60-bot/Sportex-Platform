@@ -32,6 +32,7 @@ function PasswordForm({
   const [missing, setMissing] = useState(false);
   return (
     <form
+      method="post"
       noValidate
       className="mt-5 max-w-md space-y-4"
       onSubmit={(event) => {

@@ -66,6 +66,7 @@ export function Questions({
         </ul>
       )}
       <form
+        method="post"
         className="space-y-4 print:hidden"
         onSubmit={async (event) => {
           event.preventDefault();

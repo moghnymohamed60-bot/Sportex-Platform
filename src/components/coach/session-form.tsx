@@ -154,6 +154,7 @@ export function SessionForm({
   const matchFixed = session?.type === 'MATCH';
   return (
     <form
+      method="post"
       noValidate
       className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]"
       onSubmit={form.handleSubmit(async (body) => {

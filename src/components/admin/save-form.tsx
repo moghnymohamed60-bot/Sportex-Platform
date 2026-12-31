@@ -67,7 +67,7 @@ export function SaveForm({
 }) {
   const t = useTranslations('common');
   return (
-    <form noValidate onSubmit={submit} className="space-y-5" {...props}>
+    <form method="post" noValidate onSubmit={submit} className="space-y-5" {...props}>
       {children}
       <Failure error={error} said />
       <div className="flex flex-wrap gap-3">

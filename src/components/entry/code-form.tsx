@@ -29,6 +29,7 @@ export function CodeForm({
   const [resent, setResent] = useState(false);
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={(event) => {

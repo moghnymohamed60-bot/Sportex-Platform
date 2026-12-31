@@ -262,7 +262,7 @@
     "originalHeight": 4672,
     "focalPoint": {
       "x": 0.45,
-      "y": 0.5
+      "y": 0.35
     },
     "altText": "Football goal and a player on a green pitch from above",
     "source": "stock"
@@ -323,7 +323,7 @@
     "originalHeight": 4480,
     "focalPoint": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.7
     },
     "altText": "Friends playing volleyball on sand",
     "source": "stock"
@@ -343,7 +343,7 @@
     "originalHeight": 4000,
     "focalPoint": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.45
     },
     "altText": "Water polo player lifting the ball to throw",
     "source": "stock"
@@ -364,7 +364,7 @@
     "originalHeight": 2395,
     "focalPoint": {
       "x": 0.75,
-      "y": 0.6
+      "y": 0.4
     },
     "altText": "Hockey player running with the ball on a blue pitch",
     "source": "stock"
@@ -384,7 +384,7 @@
     "originalHeight": 3364,
     "focalPoint": {
       "x": 0.4,
-      "y": 0.5
+      "y": 0.3
     },
     "altText": "Cricket batter hitting the ball beside the wicket",
     "source": "stock"
@@ -424,7 +424,7 @@
     "originalHeight": 4000,
     "focalPoint": {
       "x": 0.55,
-      "y": 0.4
+      "y": 0.2
     },
     "altText": "Tennis player serving on a green court",
     "source": "stock"
@@ -505,7 +505,7 @@
     "originalHeight": 1928,
     "focalPoint": {
       "x": 0.75,
-      "y": 0.5
+      "y": 0.35
     },
     "altText": "Runners and their shadows on a red track from above",
     "source": "stock"
@@ -525,7 +525,7 @@
     "originalHeight": 4000,
     "focalPoint": {
       "x": 0.52,
-      "y": 0.55
+      "y": 0.6
     },
     "altText": "Gymnast in a handstand on a balance beam",
     "source": "stock"
@@ -567,7 +567,7 @@
     "originalHeight": 1851,
     "focalPoint": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.55
     },
     "altText": "Two judo players on the mat",
     "source": "stock"
@@ -608,7 +608,7 @@
     "originalHeight": 3856,
     "focalPoint": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.2
     },
     "crop": {
       "left": 0.18,
@@ -634,7 +634,7 @@
     "originalHeight": 3644,
     "focalPoint": {
       "x": 0.6,
-      "y": 0.5
+      "y": 0.15
     },
     "altText": "Fencer in a mask holding a foil",
     "source": "stock"
@@ -655,7 +655,7 @@
     "originalHeight": 4109,
     "focalPoint": {
       "x": 0.35,
-      "y": 0.5
+      "y": 0.22
     },
     "altText": "Golfer at the top of the swing",
     "source": "stock"
@@ -697,7 +697,7 @@
     "originalHeight": 3456,
     "focalPoint": {
       "x": 0.5,
-      "y": 0.5
+      "y": 0.22
     },
     "altText": "Rider on a brown horse in a riding arena",
     "source": "stock"

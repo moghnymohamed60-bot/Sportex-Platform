@@ -49,6 +49,7 @@ export function InviteForm({ days, memberUntil }: { days: string[]; memberUntil:
   const twice = error instanceof ApiError && error.code === 'CONFLICT';
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={form.handleSubmit(async (body) => {

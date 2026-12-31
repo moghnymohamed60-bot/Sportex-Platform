@@ -84,7 +84,7 @@ export function SeasonForm({
     });
   return (
     <Card title={t('week')}>
-      <form noValidate onSubmit={save(true)} className="space-y-4">
+      <form method="post" noValidate onSubmit={save(true)} className="space-y-4">
         {rows.fields.map((field, index) => {
           const wrong = errors.sessions?.[index];
           const name = `sessions.${index}` as const;

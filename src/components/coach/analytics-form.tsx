@@ -140,6 +140,7 @@ function OneSession({
   );
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={(event) => {

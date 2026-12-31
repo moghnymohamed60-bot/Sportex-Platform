@@ -51,6 +51,7 @@ export function EquipmentForm({ items, today }: Pick<CoachEquipment, 'items' | '
   return (
     <Card title={t('new')}>
       <form
+        method="post"
         noValidate
         className="grid gap-5 sm:grid-cols-2"
         onSubmit={form.handleSubmit(async (body) => {

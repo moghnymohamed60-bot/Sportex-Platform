@@ -49,6 +49,7 @@ export function LoginForm({ staff, next }: { staff?: boolean; next?: string }) {
 
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={form.handleSubmit(async (body) => {

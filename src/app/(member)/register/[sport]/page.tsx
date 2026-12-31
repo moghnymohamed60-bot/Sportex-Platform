@@ -49,7 +49,7 @@ export default async function TeamsPage({ params }: PageProps<'/register/[sport]
         id={sport.imageId}
         loading="eager"
         sizes="(min-width: 1148px) 1100px, 100vw"
-        className="mb-6 h-40 w-full rounded-card sm:h-56"
+        className="mb-6 h-40 w-full rounded-card sm:h-56 lg:h-72"
       />
       {!teams.length && (
         <Card>

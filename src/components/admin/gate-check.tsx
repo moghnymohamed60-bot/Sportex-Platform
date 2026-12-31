@@ -74,6 +74,7 @@ export function GateCheck() {
           }}
         />
         <form
+          method="post"
           noValidate
           className="mt-5 flex flex-wrap items-start gap-3 border-t border-border pt-5"
           onSubmit={(event) => {

@@ -21,6 +21,7 @@ export function ChangePassword({ back }: { back: string }) {
   const [missing, setMissing] = useState(false);
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={(event) => {

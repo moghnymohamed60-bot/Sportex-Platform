@@ -50,6 +50,7 @@ export function ForgotPassword() {
   }
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={async (event) => {
@@ -87,8 +88,7 @@ export function ResetPassword({ token }: { token: string }) {
   const { run, busy, error } = useAction();
   const [done, setDone] = useState(false);
   const form = useNewPassword();
-  const expired =
-    !token || (error instanceof ApiError && ['CODE_EXPIRED', 'CODE_INVALID'].includes(error.code));
+  const expired = !token || (error instanceof ApiError && error.code === 'NOT_FOUND');
 
   if (done) {
     return (
@@ -112,6 +112,7 @@ export function ResetPassword({ token }: { token: string }) {
   }
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={form.handleSubmit(async ({ password }) => {

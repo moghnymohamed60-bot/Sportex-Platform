@@ -179,10 +179,10 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 ### Phase 9: hardening
 
-- [ ] Image crawl of every route at 390, 768 and 1440 px
-- [ ] Accessibility, security headers, data export, account deletion
-- [ ] Lighthouse at least 85 on Home and Trips
-- [ ] README with setup, demo accounts and tests
+- [x] Image crawl of every route at 390, 768 and 1440 px
+- [x] Accessibility, security headers, data export, account deletion
+- [x] Lighthouse at least 85 on Home and Trips
+- [x] README with setup, demo accounts and tests
 - **Check:** the full definition of done in section 10 of the brief. Workflow 10: every action creates its notification.
 
 ## 6. Files and accounts needed from you

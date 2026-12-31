@@ -99,6 +99,7 @@ export function TripBookForm({
           })}
         </ul>
         <form
+          method="post"
           noValidate
           className="mt-6 border-t border-border pt-5"
           onSubmit={(event) => {

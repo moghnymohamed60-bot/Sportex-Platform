@@ -603,8 +603,13 @@ async function seed(tx: PrismaClient, passwordHash: string) {
     },
   });
 
+  // The demo accounts see only what they did themselves. The other players take the rest.
+  const others = [...players]
+    .filter(([name]) => name !== 'Haya Tanany' && name !== 'Zeina Mahmoud')
+    .map(([, { memberId }]) => memberId);
+
   // Courts and bookings: 4, 7 and 9 PM are taken on every court from 5 to 9 December
-  for (const c of data.courts) {
+  for (const [n, c] of data.courts.entries()) {
     const court = await tx.court.create({
       data: {
         clubId,
@@ -625,15 +630,20 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         },
       },
     });
-    for (const date of [5, 6, 7, 8, 9]) {
-      for (const hour of [16, 19, 21]) {
+    for (const [d, date] of [5, 6, 7, 8, 9].entries()) {
+      for (const [h, hour] of [16, 19, 21].entries()) {
         const startsAt = zonedToUtc(`2026-12-${pad(date)}`, `${hour}:00`);
         const isHaya = c.name === 'Padel Court 1' && date === 5 && hour === 16;
+        const isOmar = c.name === 'Padel Court 1' && date === 6 && hour === 16;
         await tx.booking.create({
           data: {
             clubId,
             courtId: court.id,
-            memberId: isHaya ? haya.id : omar.id,
+            memberId: isHaya
+              ? haya.id
+              : isOmar
+                ? omar.id
+                : others[(n * 15 + d * 3 + h) % others.length]!,
             status: 'CONFIRMED',
             reviewedAt: zonedToUtc('2026-12-04', '12:00'),
             reviewerId: admin.userId,
@@ -650,9 +660,12 @@ async function seed(tx: PrismaClient, passwordHash: string) {
   }
 
   // Trips: other members already hold the seats that the screens do not show as free
+  const capacity = 22;
   for (const t of data.trips) {
-    const taken = 40 - t.seatsLeft;
-    await tx.trip.create({
+    const taken = capacity - t.seatsLeft;
+    const going = [...(t.city === 'Luxor' ? [omar.id] : []), ...others].slice(0, taken);
+    if (going.length < taken) throw new Error(`${t.title} needs ${taken} members`);
+    const trip = await tx.trip.create({
       data: {
         clubId,
         title: t.title,
@@ -665,18 +678,39 @@ async function seed(tx: PrismaClient, passwordHash: string) {
         startsAt: zonedToUtc(t.from[0], t.from[1]),
         endsAt: zonedToUtc(t.to[0], t.to[1]),
         pricePiastres: egp(t.egp),
-        capacity: 40,
-        tripBookings: {
-          create: {
-            clubId,
-            memberId: omar.id,
-            people: taken,
-            totalPiastres: egp(t.egp * taken),
-            status: 'CONFIRMED',
-          },
-        },
+        capacity,
       },
     });
+    for (const [i, memberId] of going.entries()) {
+      const key = `TRP-${t.from[0].slice(5).replace('-', '')}-${String(i + 1).padStart(4, '0')}`;
+      await tx.tripBooking.create({
+        data: {
+          clubId,
+          tripId: trip.id,
+          memberId,
+          reference: key,
+          people: 1,
+          totalPiastres: egp(t.egp),
+          status: 'CONFIRMED',
+          passengers: { create: { clubId, memberId, seatOnTripId: trip.id } },
+          payments: {
+            create: {
+              clubId,
+              memberId,
+              purpose: 'TRIP',
+              description: t.title,
+              amountPiastres: egp(t.egp),
+              method: 'CARD',
+              provider: 'mock',
+              providerRef: `seed-${key}`,
+              idempotencyKey: `seed-${key}`,
+              status: 'SUCCEEDED',
+              paidAt: zonedToUtc('2026-12-02', '12:00'),
+            },
+          },
+        },
+      });
+    }
   }
 
   const hayaBooking = await tx.booking.findFirstOrThrow({ where: { clubId, memberId: haya.id } });

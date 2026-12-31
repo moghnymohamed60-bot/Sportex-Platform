@@ -76,6 +76,7 @@ export function PlanForm({ data, onClose }: { data: MedicalCase; onClose: () => 
   );
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={(event) => {

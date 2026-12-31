@@ -84,10 +84,10 @@
     "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAoAA4BaJYwCdAEfnROkcgVwAPz7nicOl6+T5An5gR6s2sHvp1G6zdhDLmi9B7ePiM5D7OtdEf7PyCkBGdix0ag+3MKrjF+he8RAAAA="
   },
   "sport-football": {
-    "key": "667c55831911c4a9",
+    "key": "9d4396732ced558a",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
+    "position": "50% 35%",
     "blur": "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoQAAwAA4BaJYgAAu18b/ccAAAA/uO75iQjBGaN5EqPi8xVSX/VR0r4AAA="
   },
   "sport-basketball": {
@@ -105,32 +105,32 @@
     "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAwAA4BaJbACdAELjZv1AmeAAPukVFcUfvg6+cANitvASC57NgMNuCfDN1xfLjgu51qrZ+2AZCZ4mREsex7u08v+ikrCD67d0du/dIGgAA=="
   },
   "sport-volleyball": {
-    "key": "f4b17c50946795dd",
+    "key": "6aca8d334ad07fb6",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
+    "position": "50% 70%",
     "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAA4BaJYgC7AELS8/OKuQAAP73DEOBsmOVKwHh6x7khRcPR0MECxdOatw/ey9eHOzwzBOKKpSmAvF+U3uQef2ewOy9R9gxwAAA"
   },
   "sport-water-polo": {
-    "key": "efa206a5fb03a734",
+    "key": "af947db4151d54a1",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
-    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoQAAwAA4BaJbACdLoAfiIC4MbmAAD9mBb3iDpl1ntprI26U1A36eNQompFGqbn9+eC5S2wpVb8FIksWpf/DXMpsdgpr9fvEwpSh8N+UUAAAA=="
+    "position": "50% 45%",
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoQAAwAA4BaJbACdLoAfiIC3+YOoAAA/j9YhvoOmaDP/ZCVZKtbsarBn+h4yfpMY8++PnHN6fiCSO5fQ4KL8B//hrmU2OwU1+v3iYUpQ+G/KKAA"
   },
   "sport-hockey": {
-    "key": "39ec395879ac2849",
+    "key": "7236ed218119a31c",
     "width": 1600,
     "height": 1200,
-    "position": "72% 60%",
+    "position": "72% 40%",
     "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoQAAwAA4BaJbACdADwSnE8XIAAzfIl1OJaG8kZhNLA4cnaXYgLtZsh2Yq0i1EUzr9lPY0PKrfyPsFhDsj6uq0f2gRZihrDcBzP+yKR8AA="
   },
   "sport-cricket": {
-    "key": "d3f5d6224b011230",
+    "key": "7cb7d0c74c75231f",
     "width": 1600,
     "height": 1199,
-    "position": "49% 50%",
-    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAQCdASoQAAwAA4BaJagC7ABr8gAA/s9aLKTLrPtfbWJjMgbZIej+jJ+sMcmZW6UbEn9HtS3oOxtaaW14W+vYvGiwbknwl6wKH3+Ph5obDQOIAAA="
+    "position": "49% 30%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAQCdASoQAAwAA4BaJbAC7ACUWjgAAP7PWiyky6z7X21iYzIG2SHo/oyfrDHJmVulGxJ/SCKq2xcMSya/FLdQXTIxhl7y/uohOXchOcfrbM2XFAAAAA=="
   },
   "sport-swimming": {
     "key": "3efc04da85d7cc42",
@@ -140,10 +140,10 @@
     "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoQAAwAA4BaJbACdAC9+3rNlAD+VgavUZfkViLJ4hZM9dtGGQqcaCrllTQSl/Q0wa72Qc7uBCrVAGu9JXg5DTFKSP34NziS/zYQ3uGKbu99MXAA"
   },
   "sport-tennis": {
-    "key": "f60d52770f7ccea2",
+    "key": "7b1a4717d9c35dd3",
     "width": 1600,
     "height": 1200,
-    "position": "50% 40%",
+    "position": "50% 20%",
     "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAwAA4BaJQBOgB+FpXy3pAAA/nHlp9qAZEPGHmYkxjK1a4tN57CPreOPs+wiBEXGQm9gBDwAAA=="
   },
   "sport-squash": {
@@ -168,17 +168,17 @@
     "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQAgCdASoQAAwAA4BaJbACdAENyxj8PDlAAP0BVktFfBUJkbpd69CeZ/D9M6lF8hz6LvjU9PeMRMbCgleX5l7wrgHUa3K8CyLEajahQ39u3tr/DWlkccBz7Q6tKAAA"
   },
   "sport-athletics": {
-    "key": "96c3bf813a95ba5f",
+    "key": "4bbcddf9ebce2038",
     "width": 1600,
     "height": 1200,
-    "position": "64% 50%",
+    "position": "64% 35%",
     "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAQCdASoQAAwAA4BaJbACdAC60d8AAP3N9lMfk3nMiOUCfvHqfJv58eaPduUHLJn2xIFFb6qO1Mb/tT8rPd80AAA="
   },
   "sport-gymnastics": {
-    "key": "5041449f238d53d3",
+    "key": "1da79948d0a69352",
     "width": 1600,
     "height": 1200,
-    "position": "50% 55%",
+    "position": "50% 60%",
     "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAwAA4BaJZwAAvxb7RL1YoAA/u9pkQBw3V3ylg3pcgpDs0X10Zw6sKpMqYYvEKAAAA=="
   },
   "sport-diving": {
@@ -189,10 +189,10 @@
     "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJYgCdAEDe1YEZe4AAP5klaywQPOfGJ1vwttj3i+9w8IzlwKK0a299k2H/yg64M+H2g6kHyhjErCTA6v6At1Py21ZjrdYsHoq5wAA"
   },
   "sport-judo": {
-    "key": "5083134c68e2abc9",
+    "key": "0f9aa343e787ac18",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
+    "position": "50% 55%",
     "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAgCdASoQAAwAA4BaJagCdAEe1NGop9bK3kAA/pGzmRnd9DFmtvgtLzrpu9zvfGIWYZBCci+/jDWsLW7akENxBKiik5PHoNbAGRzjnGnRCalJc07yPeNm8AA="
   },
   "sport-karate": {
@@ -203,25 +203,25 @@
     "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAwAgCdASoQAAwAA4BaJbACdAEfkqz75S6wAAD9/INekpBC9sEfep3cxeuNdXh40rlVMCif7AYT1u7rXGVuBxFz1GpzVAAA"
   },
   "sport-taekwondo": {
-    "key": "1c599b76d7301126",
+    "key": "87c48f1742193f79",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
-    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAQCdASoQAAwAA4BaJZwAAhoGZDAA/uJER9p6i3v87+SwASZ4lVH8f+7bI9rOtGL4tZhRT3TwzPQwM9QQSUiL0R/7hXmy64CAAA=="
+    "position": "50% 20%",
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAQCdASoQAAwAA4BaJZwAAhoGZDAA/uJER9p6i3v87+SwASZ4lVH8f+7bI9rOtGL+aTnNPbjbQInFNfje/1MM5Yh3zm7NlugAAA=="
   },
   "sport-fencing": {
-    "key": "cffef6025bed8b93",
+    "key": "8dd45fc9e4769ce5",
     "width": 1600,
     "height": 1200,
-    "position": "55% 50%",
-    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoQAAwAA4BaJQBOgCG9arUNEpAA/rXpJk7Qyg3V0esd8EU/AKL/WEsSE/IkaQaZzJ2LjX7Wxw6oT/pZCmLLgzAA"
+    "position": "55% 15%",
+    "blur": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoQAAwAA4BaJQBOgCHgtVnq6CIAAP616SZO0MiyMpfAczQjfavy8LdGS1Ue5TREZqK3D5gw6wjFVPR9cozmS1sAAAA="
   },
   "sport-golf": {
-    "key": "6cbd0d11457e716f",
+    "key": "b44a7956d1f22a31",
     "width": 1600,
     "height": 1200,
-    "position": "39% 50%",
-    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAA4BaJbACdAC6D/O5AADLJ4eaZfj3xMqtuTqwmxGKWbOZed/XbkFIHjoYfnV/lxqGLaom6ubuNMMnLMwGwUjmkWlv7r98RZnWRkKAAA=="
+    "position": "39% 22%",
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAA4BaJbACdAC6eFJuAADLJ4eaZfj3xMqtuTqwmxGKWbOZed/XbkFIHjnvhI1paz1YLw/KRBwodhiqX6DvCRzSLS391++IszrIyFAAAA=="
   },
   "sport-croquet": {
     "key": "75b4b0450babdfb2",
@@ -231,11 +231,11 @@
     "blur": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAQCdASoQAAwAA4BaJaAABMYAAP7SN/OkFofOPK0KDL+LaCberWltJ2WqdHC/9eqWuTcAAAA="
   },
   "sport-horse-riding": {
-    "key": "534bc4c7f87c87c0",
+    "key": "48acd510a82d94b3",
     "width": 1600,
     "height": 1200,
-    "position": "50% 50%",
-    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoQAAwAA4BaJYgCdADciDhjdsAA/rpqX0XV2Uiuwn/QR0jf0CXWtSDC4vueD9ox1P5moyHWwqNnS18Ooto9UzNDRFhtHM5R8RTYgrKjZs6c2AAA"
+    "position": "50% 22%",
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoQAAwAA4BaJYgCdB2gAe+QAAD+umpfRqT0ogu+sZxRto05cOepBhc4SXIatg321XnEF2hq6RMpztV25Q7eocS4hXyrJ5G6YG0ZTYgrKjZs6c2AAAA="
   },
   "trip-alexandria": {
     "key": "5696ed2972595213",

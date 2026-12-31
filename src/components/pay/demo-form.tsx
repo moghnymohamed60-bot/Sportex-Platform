@@ -48,6 +48,7 @@ export function DemoForm({
   return (
     <form
       className="space-y-4"
+      method="post"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

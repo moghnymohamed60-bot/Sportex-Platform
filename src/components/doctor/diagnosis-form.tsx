@@ -41,6 +41,7 @@ export function DiagnosisForm({
   return (
     <Card title={t('diagnosis')} note={t('diagnosisNote')}>
       <form
+        method="post"
         noValidate
         className="space-y-5"
         onSubmit={form.handleSubmit(async (body) => {

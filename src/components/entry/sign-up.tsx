@@ -83,6 +83,7 @@ export function SignUp({ clubs }: { clubs: { id: string; name: string }[] }) {
   if (member) {
     return (
       <form
+        method="post"
         noValidate
         className="space-y-5"
         onSubmit={(event) => {
@@ -144,6 +145,7 @@ export function SignUp({ clubs }: { clubs: { id: string; name: string }[] }) {
 
   return (
     <form
+      method="post"
       noValidate
       className="space-y-5"
       onSubmit={step1.handleSubmit(async (body) => {

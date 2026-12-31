@@ -22,6 +22,7 @@ export function AnswerForm({ id, name }: { id: string; name: string }) {
   });
   return (
     <form
+      method="post"
       noValidate
       className="space-y-3"
       onSubmit={form.handleSubmit(async (body) => {

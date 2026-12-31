@@ -96,6 +96,7 @@ export function InjuryForm({ player, moments, doctor }: Form) {
   const checked = reportInjurySchema.safeParse(body);
   return (
     <form
+      method="post"
       noValidate
       className="space-y-6"
       onSubmit={async (event) => {
