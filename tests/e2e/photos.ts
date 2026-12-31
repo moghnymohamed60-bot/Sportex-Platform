@@ -38,7 +38,7 @@ export async function checkPhotos(page: Page, route: string, width: number) {
   });
   const label = `${route} at ${width} px`;
   await expect
-    .poll(() => page.evaluate(() => [...document.images].filter((i) => !i.complete).length), {
+    .poll(() => page.evaluate(() => [...document.images].filter(waiting).length), {
       message: `${label}: photos still loading`,
       // The first visitor of a page waits until its photos are resized.
       timeout: 20_000,
