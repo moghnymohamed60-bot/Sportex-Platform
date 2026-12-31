@@ -20,7 +20,12 @@ export function Frame({ header, children }: { header: ReactNode; children: React
         {t('common.skip')}
       </a>
       {header}
-      <main id="page" tabIndex={-1} className={cx(WIDTH, 'grow pt-3 pb-12 outline-none')}>
+      {/* The footer starts below the first screen, so it never jumps when a page has loaded. */}
+      <main
+        id="page"
+        tabIndex={-1}
+        className={cx(WIDTH, 'min-h-[calc(100dvh-4rem)] grow pt-3 pb-12 outline-none')}
+      >
         {children}
       </main>
       <footer className="border-t border-border bg-white">

@@ -1,3 +1,5 @@
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { expect, type Browser, type Page } from '@playwright/test';
 
 export const people = {
@@ -28,4 +30,29 @@ export async function payByCard(page: Page, card: 'Approved' | 'Declined' = 'App
   await page.waitForURL(/demo-payment/);
   await page.getByRole('button', { name: `Use this card: ${card}` }).click();
   await page.getByRole('button', { name: /^Pay EGP/ }).click();
+}
+
+/** The text of the newest email to an address, sent after a moment. */
+export async function mailTo(address: string, since: number): Promise<string> {
+  const folder = path.resolve(process.env.MAIL_DIR ?? '.local/mail');
+  let file: string | undefined;
+  await expect
+    .poll(async () => {
+      const all = await readdir(folder).catch(() => []);
+      file = all
+        .filter((name) => name.includes(address))
+        .sort()
+        .at(-1);
+      // The name starts with the time, written as 2026-12-31T18-40-00-000Z.
+      const sent = file?.slice(0, 24).replace(/T(\d\d)-(\d\d)-(\d\d)-/, 'T$1:$2:$3.') ?? '';
+      return Date.parse(sent) >= since;
+    })
+    .toBe(true);
+  return readFile(path.join(folder, file ?? ''), 'utf8');
+}
+
+/** The action left a notification for this person. */
+export async function openNews(page: Page, words: RegExp, route = '/notifications') {
+  await page.goto(route);
+  await expect(page.getByRole('main').getByText(words).first()).toBeVisible();
 }

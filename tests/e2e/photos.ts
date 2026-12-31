@@ -28,6 +28,8 @@ export async function checkPhotos(page: Page, route: string, width: number) {
     }).observe({ type: 'layout-shift', buffered: true });
   });
   await page.goto(route);
+  // Scrolling while the loading state is up would count as movement of the page.
+  await page.locator('h1').first().waitFor();
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 700) {
       window.scrollTo(0, y);
@@ -38,6 +40,8 @@ export async function checkPhotos(page: Page, route: string, width: number) {
   await expect
     .poll(() => page.evaluate(() => [...document.images].filter((i) => !i.complete).length), {
       message: `${label}: photos still loading`,
+      // The first visitor of a page waits until its photos are resized.
+      timeout: 20_000,
     })
     .toBe(0);
 
