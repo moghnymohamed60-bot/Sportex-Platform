@@ -145,7 +145,7 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 ### Phase 6: visitors and trips
 
 - [ ] Invite, pending, rejected, cancelled, QR pass, share link, PDF
-- [ ] Admin review and gate scan
+- [x] Admin review and gate scan
 - [ ] Trips, gallery, booking, confirmed, admin management
 - **Check:** workflows 4 and 9 pass. A second scan, a wrong day and a cancelled pass are refused.
 
@@ -160,7 +160,7 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 - [x] Medical desk, inbox, diagnosis, uploads and recommendation, reports, clearance
 - [x] My Recovery with confirmation
-- [ ] Admin overview, players and teams, sessions, season schedule, reports, equipment, facilities, news, memberships
+- [x] Admin overview, players and teams, sessions, season schedule, reports, equipment, facilities, news, memberships
 - **Check:** workflow 8 passes. Tests show a coach cannot get a diagnosis from any route, and every medical read is logged.
 
 ### Phase 9: hardening

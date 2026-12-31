@@ -19,6 +19,8 @@ interface ActionProps extends Omit<ButtonProps, 'onClick' | 'busy'> {
   then?: string;
   /** Asks first. */
   confirm?: { title: string; text?: ReactNode; yes: string; no: string };
+  /** Shows the server's own words when something is in the way. */
+  said?: boolean;
 }
 
 /** One request behind one button. */
@@ -29,6 +31,7 @@ export function ActionButton({
   done,
   then,
   confirm,
+  said,
   children,
   ...props
 }: ActionProps) {
@@ -57,12 +60,12 @@ export function ActionButton({
       >
         {children}
       </Button>
-      {!asking && Boolean(error) && <Failure error={error} />}
+      {!asking && Boolean(error) && <Failure error={error} said={said} />}
       {asking && confirm && (
         <Dialog title={confirm.title} onClose={() => setAsking(false)}>
           <div className="space-y-4">
             {confirm.text && <div className="text-sm text-steel">{confirm.text}</div>}
-            <Failure error={error} />
+            <Failure error={error} said={said} />
             <div className="flex flex-wrap gap-3">
               <Button
                 variant={props.variant?.startsWith('danger') ? 'danger' : 'primary'}

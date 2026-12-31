@@ -41,6 +41,11 @@ export default async function PlanPage({ searchParams }: PageProps<'/coach/plan'
           t('coach.plan.subtitle', { from: f.dayMonth(first), to: f.date(last) }),
         )}
       >
+        {team && (
+          <ButtonLink href={`/coach/season?team=${team.id}`} variant="outline">
+            {t('coach.season.open')}
+          </ButtonLink>
+        )}
         {team && <ButtonLink href={add()}>+ {t('coach.plan.add')}</ButtonLink>}
       </PageHead>
       <CoachTeams teams={teams} current={team?.id} base="/coach/plan" />

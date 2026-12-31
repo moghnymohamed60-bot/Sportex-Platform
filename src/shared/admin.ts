@@ -31,6 +31,8 @@ export const adminOverviewSchema = z.object({
       title: z.string(),
       from: z.string(),
       at: instant,
+      /** The page where it is answered. */
+      link: z.string(),
     }),
   ),
   today: z.array(

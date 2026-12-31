@@ -16,12 +16,23 @@ export function useErrorText() {
 export function Failure({
   error,
   overrides,
+  said,
 }: {
   error: unknown;
   overrides?: Partial<Record<string, string>>;
+  /** The server knows what is in the way, such as the team that has the hall. */
+  said?: boolean;
 }) {
   const text = useErrorText();
   return (
-    <div role="alert">{Boolean(error) && <Notice tone="red">{text(error, overrides)}</Notice>}</div>
+    <div role="alert">
+      {Boolean(error) && (
+        <Notice tone="red">
+          {said && error instanceof ApiError && error.code === 'CONFLICT'
+            ? error.message
+            : text(error, overrides)}
+        </Notice>
+      )}
+    </div>
   );
 }

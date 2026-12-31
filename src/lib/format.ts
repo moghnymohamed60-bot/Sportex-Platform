@@ -45,6 +45,13 @@ export const moment = (value: string) => `${shortDay(value)}, ${time(value)}`;
 /** "18:15", for time fields. */
 export const clock = (value: string) =>
   show(value, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+/** "5:30 PM" for a stored 17:30. Midnight can be written as 24:00. */
+export const hour = (value: string) => time(`2026-12-06T${value}:00+02:00`);
+export const hourRange = (from: string, to: string) => `${hour(from)} – ${hour(to)}`;
+/** "Sunday" for 0. */
+export const dayName = (number: number) =>
+  weekday(`2026-12-${String(6 + number).padStart(2, '0')}`);
+
 /** The club day of a moment, as YYYY-MM-DD. */
 export const clubDay = (value: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date(value));

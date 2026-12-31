@@ -133,6 +133,7 @@ export class OverviewService {
       ...registrations.map(({ id, member, team, createdAt }) => ({
         id,
         kind: 'REGISTRATION' as const,
+        link: '/admin/players',
         title: `${team.sport.name} ${shortTeamName(team.name)}`,
         from: member.fullName,
         at: createdAt.toISOString(),
@@ -140,6 +141,7 @@ export class OverviewService {
       ...visitors.map(({ id, member, visitorName, visitDate, createdAt }) => ({
         id,
         kind: 'VISITOR' as const,
+        link: '/admin/visitors',
         title: `${visitorName}, ${visitLabel(isoDay(visitDate))}`,
         from: member.fullName,
         at: createdAt.toISOString(),
@@ -147,6 +149,7 @@ export class OverviewService {
       ...switches.map(({ id, member, reference, createdAt }) => ({
         id,
         kind: 'SWITCH' as const,
+        link: `/admin/memberships/switches/${id}`,
         title: reference,
         from: member.fullName,
         at: createdAt.toISOString(),
@@ -154,6 +157,7 @@ export class OverviewService {
       ...renewals.map(({ renewalId, description, member, createdAt }) => ({
         id: renewalId as string,
         kind: 'RENEWAL' as const,
+        link: '/admin/memberships',
         title: description,
         from: member.fullName,
         at: createdAt.toISOString(),
@@ -161,6 +165,7 @@ export class OverviewService {
       ...equipment.map(({ id, item, quantity, coach, createdAt }) => ({
         id,
         kind: 'EQUIPMENT' as const,
+        link: '/admin/equipment',
         title: `${item.name} × ${quantity}`,
         from: coach.fullName,
         at: createdAt.toISOString(),
@@ -168,6 +173,7 @@ export class OverviewService {
       ...bookings.map(({ id, court, startsAt, member, createdAt }) => ({
         id,
         kind: 'BOOKING' as const,
+        link: '/admin/facilities',
         title: `${court.name}, ${dayText(startsAt, club.timezone)}`,
         from: member.fullName,
         at: createdAt.toISOString(),
@@ -175,6 +181,7 @@ export class OverviewService {
       ...unread.map(({ id, scope, by, sentAt }) => ({
         id,
         kind: 'REPORT' as const,
+        link: `/admin/reports/${id}`,
         title: `Injury summary, ${scope ?? 'all teams'}`,
         from: by,
         at: sentAt,
@@ -182,6 +189,7 @@ export class OverviewService {
       ...plans.map(({ id, team, season, updatedAt }) => ({
         id,
         kind: 'PLAN' as const,
+        link: `/admin/sessions/season?season=${season.id}&team=${team.id}`,
         title: `${season.name}, ${team.sport.name} ${shortTeamName(team.name)}`,
         from: team.coach?.fullName ?? '',
         at: updatedAt.toISOString(),

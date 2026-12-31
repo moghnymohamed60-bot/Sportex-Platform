@@ -562,7 +562,7 @@ export const stories = [
     image: 'membership',
     title: 'Annual membership renewal reminder',
     published: '2026-11-20',
-    body: 'Check the end date of your membership in the app and renew before it ends, so your bookings and training are not interrupted.',
+    body: 'Check the end date of your membership online and renew before it ends, so your bookings and training are not interrupted.',
   },
 ] as const;
 
