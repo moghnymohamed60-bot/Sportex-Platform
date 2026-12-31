@@ -1,6 +1,6 @@
-import { Prisma } from '../../generated/mysql/client';
-
-/** Two people asked for the same hour, or for overlapping hours, at the same moment. */
+/**
+ * Two people asked for the same hour, or for overlapping hours, at the same moment.
+ * Reads the code only: both database clients have error classes of their own.
+ */
 export const isTaken = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  (error.code === 'P2002' || error.code === 'P2034');
+  error instanceof Error && ['P2002', 'P2034'].includes((error as { code?: string }).code ?? '');

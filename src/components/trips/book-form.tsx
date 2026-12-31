@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Failure } from '@/components/ui/failure';
 import { TextField } from '@/components/ui/field';
@@ -9,10 +9,18 @@ import { api, ApiError } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { useAction } from '@/lib/use-action';
 import { maxPassengers, type FamilyMember, type Passenger, type TripDetails } from '@/shared';
-import { TripBill } from './parts';
+import { TripBill } from './bill';
 import { TripPay } from './trip-pay';
 
-export function TripBookForm({ trip, people }: { trip: TripDetails; people: FamilyMember[] }) {
+export function TripBookForm({
+  trip,
+  people,
+  photo,
+}: {
+  trip: TripDetails;
+  people: FamilyMember[];
+  photo: ReactNode;
+}) {
   const t = useTranslations('tripBook');
   const relation = useTranslations('relation');
   const [friends, setFriends] = useState<Passenger[]>([]);
@@ -120,7 +128,7 @@ export function TripBookForm({ trip, people }: { trip: TripDetails; people: Fami
         </form>
       </Card>
       <Card className="lg:sticky lg:top-24">
-        <TripBill trip={trip} count={chosen.length} />
+        <TripBill trip={trip} count={chosen.length} photo={photo} />
         <div role="status" className="my-4 empty:hidden">
           {(tooMany || chosen.length > maxPassengers) && (
             <Notice tone="amber">

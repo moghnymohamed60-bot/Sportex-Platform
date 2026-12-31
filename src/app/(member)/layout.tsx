@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Frame, RoundLink, WIDTH } from '@/components/shell/frame';
 import { MainNav, type NavItem, SideMenu } from '@/components/shell/nav';
+import { Texts } from '@/components/texts';
 import { LogOut } from '@/components/ui/action';
 import { buttonClass } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
@@ -105,7 +106,7 @@ export default async function MemberLayout({ children }: { children: React.React
         </header>
       }
     >
-      {children}
+      <Texts area="member">{children}</Texts>
     </Frame>
   );
 }

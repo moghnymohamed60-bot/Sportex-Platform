@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { TripBookForm } from '@/components/trips/book-form';
+import { BillPhoto } from '@/components/trips/parts';
 import { PageHead } from '@/components/ui/parts';
 import { titled } from '@/lib/page';
 import { services } from '@/server/app';
@@ -24,7 +25,7 @@ export default async function BookTripPage({ params }: PageProps<'/trips/[id]/bo
         title={t('tripBook.title')}
         subtitle={trip.title}
       />
-      <TripBookForm trip={trip} people={people} />
+      <TripBookForm trip={trip} people={people} photo={<BillPhoto id={trip.imageId} />} />
     </>
   );
 }

@@ -14,8 +14,8 @@ test('the coach adds a session and the player sees it', async ({ browser }) => {
   const place = coach.getByLabel('Place', { exact: true });
   await place.selectOption({ label: 'Another place' });
   await coach.getByLabel('Name of the place').fill('Outdoor court');
-  await coach.getByLabel('Drill 1').fill('Three-lane weave');
-  await coach.getByLabel('Minutes 1').fill('20');
+  await coach.getByRole('textbox', { name: 'Drill 1' }).fill('Three-lane weave');
+  await coach.getByLabel('Minutes 1', { exact: true }).fill('20');
   await coach.getByRole('button', { name: 'Publish plan & notify players' }).click();
   await expect(coach.getByText('Session added')).toBeVisible();
 
@@ -32,12 +32,12 @@ test('attendance, ratings and a comment reach the dashboard', async ({ browser }
   await coach.getByRole('button', { name: 'Haya Tanany: Absent' }).click();
   const before = await as(browser, 'haya');
   await before.goto('/dashboard');
-  const share = before.getByText(/^\d+ of \d+ sessions$/).first();
+  const share = before.getByRole('table').filter({ hasText: 'of' }).first();
   const old = await share.innerText();
   await coach.getByRole('button', { name: 'Save attendance & notify absent players' }).click();
   await expect(coach.getByText('Attendance saved')).toBeVisible();
   await before.reload();
-  await expect(share).not.toHaveText(old);
+  await expect.poll(() => share.innerText()).not.toBe(old);
 
   await coach.goto('/coach/players');
   await coach
@@ -65,22 +65,19 @@ test('a match result moves the standings', async ({ browser }) => {
   const old = await row.innerText();
 
   await coach.goto('/coach/results');
-  await coach
-    .getByRole('link', { name: /Record/ })
-    .first()
-    .click();
-  const scores = coach.getByRole('spinbutton');
+  await coach.getByRole('link', { name: 'Record result' }).first().click();
+  const scores = coach.getByRole('region', { name: 'Final score' }).getByRole('textbox');
   await scores.nth(0).fill('61');
   await scores.nth(1).fill('55');
-  await coach.getByLabel('Points, Haya Tanany', { exact: true }).fill('70');
+  await coach.getByRole('textbox', { name: 'Points, Haya Tanany' }).fill('70');
   await expect(coach.getByText(/The scorers have 70 points together/)).toBeVisible();
-  await coach.getByLabel('Points, Haya Tanany', { exact: true }).fill('21');
+  await coach.getByRole('textbox', { name: 'Points, Haya Tanany' }).fill('21');
   await coach.getByRole('button', { name: 'Save results & update statistics' }).click();
   await coach.getByRole('dialog').getByRole('button', { name: 'Record now' }).click();
   await expect(coach.getByText('Result saved')).toBeVisible();
 
   await player.reload();
-  await expect(row).not.toHaveText(old);
+  await expect.poll(() => row.innerText()).not.toBe(old);
   await openNews(player, /Ahly/);
 });
 
@@ -88,7 +85,9 @@ test('an injury goes to the doctor, and only the clearance comes back', async ({
   test.setTimeout(150_000);
   const coach = await as(browser, 'coach');
   await coach.goto('/coach/injury');
-  await coach.getByLabel('Injured player').selectOption({ label: 'Haya Tanany' });
+  await coach
+    .getByLabel('Injured player')
+    .selectOption({ label: 'Haya Tanany #10 • Basketball U16' });
   await coach.getByText('Ankle', { exact: true }).click();
   await coach.getByText('Left', { exact: true }).click();
   await coach.getByRole('button', { name: '6', exact: true }).click();
@@ -106,18 +105,20 @@ test('an injury goes to the doctor, and only the clearance comes back', async ({
     .click();
   await doctor.getByRole('button', { name: 'Start diagnosis' }).click();
   await doctor.waitForURL('**/doctor/cases/*');
-  await doctor.getByLabel('Diagnosis', { exact: true }).fill('Lateral ankle sprain, grade 1');
+  await doctor
+    .getByRole('textbox', { name: 'Diagnosis', exact: true })
+    .fill('Torn ligament QX7, grade 1');
   await doctor.getByRole('button', { name: 'Save diagnosis' }).click();
   await expect(doctor.getByText('Diagnosis saved.')).toBeVisible();
   await doctor
-    .getByLabel('What happened, in simple words')
+    .getByRole('textbox', { name: 'What happened, in simple words' })
     .fill('You stretched a band in your ankle.');
   await doctor.getByLabel('Expected return to training').fill('2026-12-20');
-  await doctor.getByLabel('Step 1').fill('Rest and protect');
-  await doctor.getByLabel('Task 1').fill('Ice the ankle');
-  await doctor.getByLabel('What the player can do').fill('Walk on flat ground');
-  await doctor.getByLabel('What to avoid').fill('Running and jumping');
-  await doctor.getByLabel('Contact the doctor if').fill('The swelling grows');
+  await doctor.getByRole('textbox', { name: 'Step 1' }).fill('Rest and protect');
+  await doctor.getByRole('textbox', { name: 'Task 1' }).fill('Ice the ankle');
+  await doctor.getByRole('textbox', { name: 'What the player can do' }).fill('Walk on flat ground');
+  await doctor.getByRole('textbox', { name: 'What to avoid' }).fill('Running and jumping');
+  await doctor.getByRole('textbox', { name: 'Contact the doctor if' }).fill('The swelling grows');
   await doctor.getByRole('button', { name: 'Send to the player' }).click();
   await expect(doctor.getByText('Plan sent. The player has been told.')).toBeVisible();
   const medicalCase = doctor.url();
@@ -125,7 +126,7 @@ test('an injury goes to the doctor, and only the clearance comes back', async ({
   const player = await as(browser, 'haya');
   await openNews(player, /recovery/i);
   await player.goto('/recovery');
-  await expect(player.getByText('Lateral ankle sprain, grade 1').first()).toBeVisible();
+  await expect(player.getByText('Torn ligament QX7, grade 1').first()).toBeVisible();
   await player.getByRole('checkbox', { name: /Ice the ankle/ }).click();
   await player.getByRole('button', { name: 'I’ve read and understood' }).click();
   await expect(player.getByText(/^Confirmed /).first()).toBeVisible();
@@ -137,9 +138,11 @@ test('an injury goes to the doctor, and only the clearance comes back', async ({
     .getByRole('link', { name: /Haya Tanany/ })
     .first()
     .click();
+  // The list shows the holds of other players, so the player's own page must be open.
+  await coach.waitForURL('**/coach/players/*');
   await expect(coach.getByText('Medical hold').first()).toBeVisible();
-  await expect(coach.getByText(/sprain/i)).toHaveCount(0);
-  expect(await coach.content()).not.toContain('sprain');
+  await expect(coach.getByText(/QX7/)).toHaveCount(0);
+  expect(await coach.content()).not.toContain('QX7');
   await expect(coach.getByRole('link', { name: 'Report an injury' })).toHaveCount(0);
 
   await doctor.getByRole('button', { name: 'Clear to train' }).click();

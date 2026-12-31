@@ -50,6 +50,7 @@ export function SessionForm({
   held,
   session,
   facilityId,
+  places: initial,
 }: {
   teamId: string;
   today: string;
@@ -60,6 +61,8 @@ export function SessionForm({
   held: string[];
   session?: Session;
   facilityId?: string | null;
+  /** The places at the time of the session, or only their names when there is no time yet. */
+  places: Places['items'];
 }) {
   const t = useTranslations('coach.add');
   const kinds = useTranslations('coach.type');
@@ -70,7 +73,7 @@ export function SessionForm({
   const toast = useToast();
   const { run, busy, error } = useAction();
   const [notify, setNotify] = useState(true);
-  const [places, setPlaces] = useState<Places['items'] | null>(null);
+  const [places, setPlaces] = useState(initial);
   const form = useForm<Values, unknown, CreateSessionInput>({
     defaultValues: {
       type: session?.type ?? 'COURT',
@@ -145,18 +148,6 @@ export function SessionForm({
       old = true;
     };
   }, [wanted]);
-  // Before a time is chosen the list only offers the names.
-  useEffect(() => {
-    if (wanted || places) return;
-    let old = false;
-    api<Places>('GET', `coach/places?day=${today}&from=00:00&to=00:01`).then(
-      ({ items }) => old || setPlaces(items),
-      () => undefined,
-    );
-    return () => {
-      old = true;
-    };
-  }, [wanted, places, today]);
 
   const taken = error instanceof ApiError && error.fields?.facilityId;
   const past = error instanceof ApiError && error.fields?.day;
@@ -267,7 +258,7 @@ export function SessionForm({
                     onChange={(event) => form.setValue('place', event.target.value)}
                   >
                     <option value="">{t('choosePlace')}</option>
-                    {places?.map(({ id, name, state }) => (
+                    {places.map(({ id, name, state }) => (
                       <option key={id} value={id} disabled={Boolean(wanted) && state !== 'FREE'}>
                         {wanted && state !== 'FREE' ? f.dots(name, t(stateText[state])) : name}
                       </option>
@@ -373,7 +364,7 @@ export function SessionForm({
           >
             {wanted && (
               <ul className="space-y-3 text-sm" aria-live="polite">
-                {places?.map(({ id, name, state }) => (
+                {places.map(({ id, name, state }) => (
                   <li key={id} className="flex items-center justify-between gap-3">
                     <span>{name}</span>
                     <Chip tone={stateTone[state]}>{t(stateText[state])}</Chip>

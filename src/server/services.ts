@@ -58,6 +58,7 @@ export function createServices(
   config: Config,
   prisma: Database['unscoped'],
   outside: Partial<Outside> = {},
+  clockStart?: number,
 ) {
   const paymob = config.PAYMENT_PROVIDER === 'paymob' ? paymobConfig(config) : null;
   const email =
@@ -74,7 +75,7 @@ export function createServices(
       : new MockPaymentProvider(config.APP_SECRET, config.APP_URL));
 
   const db = new Database(prisma);
-  const clock = new Clock(config);
+  const clock = new Clock(config, clockStart);
   const sessions = new SessionService(db);
   const otp = new OtpService(db, email, config);
   const auth = new AuthService(db, sessions, email, otp, config);

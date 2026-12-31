@@ -36,7 +36,7 @@ test('an affiliate over 21 becomes a main member', async ({ browser }) => {
   await expect
     .poll(() =>
       admin
-        .getByRole('img', { name: /Egyptian ID/ })
+        .getByRole('img', { name: 'ID front', exact: true })
         .first()
         .evaluate((image: HTMLImageElement) => image.naturalWidth),
     )

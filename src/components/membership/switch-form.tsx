@@ -84,7 +84,7 @@ export function SwitchForm({
             checked={agreed}
             onChange={(event) => setAgreed(event.target.checked)}
           />
-          <Failure error={error} />
+          <Failure error={error} overrides={{ FILE_INVALID: t('fileInvalid') }} />
           <Button
             size="cta"
             className="w-full"
@@ -185,7 +185,7 @@ function DocumentTile({
           {t(busy ? 'uploading' : document ? 'replace' : 'upload')}
         </label>
       </div>
-      <Failure error={error} />
+      <Failure error={error} overrides={{ FILE_INVALID: t('fileInvalid') }} />
     </li>
   );
 }

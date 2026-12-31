@@ -20,6 +20,8 @@ export default async function NewSessionPage({ searchParams }: PageProps<'/coach
     plans.plan(actor, wanted),
     players.list(actor, wanted),
   ]);
+  // Only the names count here. Whether a place is free is asked once there is a time.
+  const places = await plans.places(actor, { day: today, from: '00:00', to: '00:01' });
   return (
     <>
       <PageHead
@@ -42,6 +44,7 @@ export default async function NewSessionPage({ searchParams }: PageProps<'/coach
           held={roster.players
             .filter(({ status }) => status === 'MEDICAL_HOLD')
             .map(({ name }) => name)}
+          places={places.items}
         />
       ) : (
         <NoTeam />

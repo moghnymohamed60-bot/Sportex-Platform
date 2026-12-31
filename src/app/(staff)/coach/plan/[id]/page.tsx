@@ -15,7 +15,16 @@ export default async function EditSessionPage({ params }: PageProps<'/coach/plan
   const { id } = await params;
   const { plans, players } = services();
   const { session, team, today, facilityId, open } = await orNotFound(plans.session(actor, id));
-  const [t, roster] = await Promise.all([getTranslations(), players.list(actor, team.id)]);
+  const [t, roster, places] = await Promise.all([
+    getTranslations(),
+    players.list(actor, team.id),
+    plans.places(actor, {
+      day: f.clubDay(session.startsAt),
+      from: f.clock(session.startsAt),
+      to: f.clock(session.endsAt),
+      except: id,
+    }),
+  ]);
   const plan = `/coach/plan?team=${team.id}&day=${f.clubDay(session.startsAt)}`;
   return (
     <>
@@ -57,6 +66,7 @@ export default async function EditSessionPage({ params }: PageProps<'/coach/plan
             .map(({ name }) => name)}
           session={session}
           facilityId={facilityId}
+          places={places.items}
         />
       ) : (
         <div className="space-y-4">

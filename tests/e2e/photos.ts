@@ -38,17 +38,31 @@ export async function checkPhotos(page: Page, route: string, width: number) {
   });
   const label = `${route} at ${width} px`;
   await expect
-    .poll(() => page.evaluate(() => [...document.images].filter(waiting).length), {
-      message: `${label}: photos still loading`,
-      // The first visitor of a page waits until its photos are resized.
-      timeout: 20_000,
-    })
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const waiting = [...document.images].filter(
+            (image) =>
+              !image.complete &&
+              // The next slides of a carousel are only fetched when they come near.
+              image.getBoundingClientRect().left < window.innerWidth,
+          );
+          // On a busy computer the scrolling can pass a photo before the browser asks for it.
+          waiting[0]?.scrollIntoView({ block: 'center' });
+          return waiting.length;
+        }),
+      {
+        message: `${label}: photos still loading`,
+        // The first visitor of a page waits until its photos are resized.
+        timeout: 20_000,
+      },
+    )
     .toBe(0);
 
   const problems = await page.evaluate(() =>
     [...document.images].flatMap((image) => {
       const found = [];
-      if (!image.naturalWidth) found.push(`broken: ${image.currentSrc}`);
+      if (image.complete && !image.naturalWidth) found.push(`broken: ${image.currentSrc}`);
       if (!image.hasAttribute('alt')) found.push(`no alt: ${image.currentSrc}`);
       return found;
     }),

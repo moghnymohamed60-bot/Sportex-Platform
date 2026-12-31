@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { DemoForm } from '@/components/pay/demo-form';
+import { Texts } from '@/components/texts';
 import { Facts, Notice } from '@/components/ui/parts';
 import * as f from '@/lib/format';
 import { idOf, one, titled } from '@/lib/page';
@@ -30,7 +31,14 @@ export default async function DemoPaymentPage({
             [t('checkout.payment'), payment.description],
           ]}
         />
-        <DemoForm id={payment.id} secret={key} wallet={payment.method === 'WALLET'} price={price} />
+        <Texts area="pay">
+          <DemoForm
+            id={payment.id}
+            secret={key}
+            wallet={payment.method === 'WALLET'}
+            price={price}
+          />
+        </Texts>
       </div>
     </main>
   );

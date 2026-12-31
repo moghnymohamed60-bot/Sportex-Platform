@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Texts } from '@/components/texts';
 import { LogOut } from '@/components/ui/action';
 import { Logo } from '@/components/ui/logo';
 import { Avatar } from '@/components/ui/parts';
@@ -13,6 +14,8 @@ import { requireRole } from '@/server/page';
 import type { Role } from '@/shared';
 import { Frame, RoundLink, WIDTH } from './frame';
 import { MainNav, type NavItem, SideMenu } from './nav';
+
+const area = { COACH: 'coach', DOCTOR: 'doctor', ADMIN: 'admin', GATE: 'gate' } as const;
 
 /** The navy header of an area for staff, with a tab for each of its pages. */
 export async function StaffArea({
@@ -120,7 +123,7 @@ export async function StaffArea({
         </header>
       }
     >
-      {children}
+      <Texts area={area[role]}>{children}</Texts>
     </Frame>
   );
 }

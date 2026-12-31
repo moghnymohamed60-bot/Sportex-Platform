@@ -20,7 +20,6 @@
     "loading": "Loading",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "viewAll": "View all",
     "more": "Show more",
     "and": "{first} and {last}",
     "money": "EGP {amount}",
@@ -51,7 +50,6 @@
       "title": "You’re offline",
       "message": "Check your connection, then try again."
     },
-    "stale": "We couldn’t refresh this page. You’re seeing saved information.",
     "notFound": {
       "title": "Not found",
       "message": "This may have been removed."
@@ -75,8 +73,7 @@
     "skip": "Skip"
   },
   "auth": {
-    "logOut": "Log out",
-    "useConsole": "Your work is in the Sportex web console. Log in there from a computer."
+    "logOut": "Log out"
   },
   "roles": {
     "COACH": "Coach",
@@ -104,7 +101,6 @@
     "fullName": "Full name"
   },
   "login": {
-    "pitch": "Book courts, train and pay, all in one place",
     "title": "Log in",
     "subtitle": "Use the email your club has on file",
     "email": "Enter your email",
@@ -113,7 +109,6 @@
     "forgot": "Forgot password?",
     "recognise": "We’ll recognise your membership type for you",
     "memberType": "✓ Member type: {type} (automatic)",
-    "accountType": "✓ Account type: {type} (automatic)",
     "submit": "Log in",
     "staff": "Club staff? Log in with your staff email",
     "copyright": "© 2026 Sportex",
@@ -194,12 +189,10 @@
     "memberIdPlaceholder": "Enter your member ID",
     "memberIdRequired": "Enter your member ID.",
     "clubRequired": "Select your club.",
-    "datePlaceholder": "Select date",
     "dateRequired": "Select your date of birth.",
     "day": "Day",
     "month": "Month",
     "year": "Year",
-    "dateInvalid": "Enter a real date, for example 14 3 2010.",
     "verify": "Verify membership",
     "haveAccount": "Already have an account?  Log In",
     "detailsTitle": "Complete your account",
@@ -409,7 +402,6 @@
   },
   "schedule": {
     "title": "My schedule",
-    "allDay": "All day",
     "plan": "Session plan",
     "after": "After",
     "noGym": "No gym session today",
@@ -440,7 +432,6 @@
     "thisWeek": "This week",
     "openDay": "Open {day}",
     "calendar": "Add to my calendar",
-    "calendarHint": "The file holds your sessions of the next four weeks.",
     "rest": "Rest day",
     "moves": "Exercises"
   },
@@ -454,12 +445,9 @@
     "change": "{value} pts",
     "ratingVersus": "Rating vs {month}",
     "since": "since {month} {year}",
-    "fullSchedule": "Full schedule",
     "upNext": "Up next",
-    "seeWeek": "See week",
     "nothingNext": "No sessions planned yet",
     "ratings": "Rating per match",
-    "lastMatches": "Last {count} matches",
     "skills": "Skills this month",
     "versus": "vs {month}",
     "feedback": "Coach feedback",
@@ -467,7 +455,6 @@
     "lastGames": "{count, plural, one {Last game} other {Last # games}}",
     "points": "Points",
     "assists": "Assists",
-    "perGame": "{value} per game",
     "pts": "{count, plural, one {# pt} other {# pts}}",
     "ast": "{count} ast",
     "byMonth": "Attendance by month",
@@ -501,8 +488,6 @@
   "standings": {
     "title": "Standings",
     "of": "of {count} teams",
-    "playoffPlace": "Play-off place",
-    "relegationPlace": "Relegation place",
     "wonLost": "Won–lost",
     "wonDrawnLost": "Won–drawn–lost",
     "points": "Points",
@@ -510,7 +495,6 @@
     "pts": "{count, plural, one {# pt} other {# pts}}",
     "behind": "behind {place}",
     "ahead": "ahead of {place}",
-    "lead": "{team} lead",
     "row": "{place}, {team}, {points}",
     "playoffs": "Play-offs {range}",
     "relegation": "Relegation {range}",
@@ -518,7 +502,6 @@
     "conceded": "{count} conceded",
     "next": "Next match",
     "round": "Round {round}",
-    "ourTeam": "Our team",
     "lastMeeting": "Last meeting",
     "score": "{outcome} {score} {venue}",
     "at": {
@@ -545,7 +528,6 @@
     "drawn": "Drawn",
     "lost": "Lost",
     "allowed": "Conceded",
-    "ofPoints": "{count, plural, one {# pt} other {# pts}}",
     "choose": "Your teams"
   },
   "profile": {
@@ -577,16 +559,11 @@
     "payments": "Payment alerts",
     "paymentsText": "Receipts and renewal reminders",
     "security": "Security",
-    "faceId": "Face ID login",
-    "faceIdText": "Unlock the app with Face ID or a fingerprint",
-    "faceIdNone": "Set up Face ID or a fingerprint on your phone first",
     "twoStep": "Two-step verification",
     "twoStepText": "Extra code when logging in",
     "preferences": "Preferences",
     "calendar": "Calendar sync",
     "calendarText": "Download your sessions of the next four weeks as a calendar file",
-    "calendarDenied": "Sportex can’t use your calendar. Allow it in your phone’s settings, then try again.",
-    "phoneOnly": "Available in the phone app",
     "support": "Privacy and support",
     "photoText": "Visible to club staff",
     "version": "Sportex {version}  •  Made in Cairo",
@@ -626,7 +603,6 @@
   },
   "lock": {
     "title": "Sportex is locked",
-    "prompt": "Unlock Sportex",
     "open": "Unlock",
     "password": "Log in with your password"
   },
@@ -784,7 +760,6 @@
     "continue": "Continue",
     "subtitle": "Pay the deposit now and the rest at the club",
     "filter": "Sport",
-    "forSport": "{sport} courts",
     "yourBooking": "Your booking",
     "surface": "Surface",
     "playersLabel": "Players",
@@ -794,8 +769,7 @@
     "review": "Review booking",
     "allFacilities": "All facilities",
     "joined": "You joined the game",
-    "left": "You left the game",
-    "perHourShort": "{price} per hour"
+    "left": "You left the game"
   },
   "checkout": {
     "title": "Confirm booking",
@@ -847,8 +821,7 @@
     },
     "summary": "Booking summary",
     "change": "Change time",
-    "goOn": "Go to the payment page",
-    "tryAgain": "Pay {price}"
+    "goOn": "Go to the payment page"
   },
   "booked": {
     "title": "Your court is booked",
@@ -896,7 +869,6 @@
     "total": "Total spent",
     "count": "{count, plural, one {# payment} other {# payments}}",
     "since": "since {month}",
-    "soFar": "{month} so far",
     "where": "Where it went",
     "due": "To pay at the club",
     "renewal": "Membership renewal",
@@ -920,8 +892,7 @@
     "older": "Older payments",
     "newest": "Back to the newest",
     "barOf": "{month}: EGP {amount}",
-    "open": "Open {title}",
-    "atClub": "Pay at the club"
+    "open": "Open {title}"
   },
   "register": {
     "title": "Join a sport",
@@ -962,7 +933,6 @@
     "age": "Age",
     "ageValue": "{age}  •  Born {date}",
     "ageGroup": "Age group",
-    "teamValue": "{team} team",
     "programme": "Programme",
     "level": "Level",
     "levelValue": "To be set after assessment",
@@ -999,7 +969,6 @@
     },
     "sentTitle": "Registration request sent",
     "sentText": "The sports team will review your request and get back to you",
-    "viewStatus": "View request status",
     "toServices": "Back to services",
     "statusTitle": "Registration status",
     "person": "{name} · ID {memberNo}",
@@ -1031,12 +1000,10 @@
     },
     "reason": "Message from the club",
     "again": "Choose another team",
-    "photoOf": "{sport}",
     "allSports": "All sports",
     "requests": "Your requests",
     "change": "Change",
     "open": "Open",
-    "forAge": "for your age",
     "join": "Join {team}"
   },
   "membership": {
@@ -1077,8 +1044,7 @@
     "member": "{type} • ID {memberNo}",
     "manage": "Manage",
     "hero": "{type}",
-    "card": "Digital membership card",
-    "opensAt": "Opens at age {age}"
+    "card": "Digital membership card"
   },
   "renew": {
     "title": "Renew membership",
@@ -1157,7 +1123,6 @@
     "id": "ID {memberNo}",
     "born": "Born {date}",
     "yourAccount": "Your account",
-    "activeMain": "Active Member (main)",
     "ended": "Membership not active",
     "dashboard": "View my dashboard",
     "record": "View record",
@@ -1199,8 +1164,7 @@
     "addSubtitle": "Both details have to match the club’s records",
     "added": "{name} was added to your family",
     "removed": "{name} was removed from your family",
-    "again": "Check another person",
-    "lookAt": "Attendance and training of {name}"
+    "again": "Check another person"
   },
   "switch": {
     "title": "Change to main membership",
@@ -1226,7 +1190,6 @@
     "upload": "Upload",
     "uploading": "Uploading",
     "file": "{name}  -  {size} MB",
-    "noFile": "No file yet",
     "chooseTitle": "Add a document",
     "photo": "Choose a photo",
     "document": "Choose a file",
@@ -1278,7 +1241,6 @@
     "phone": "Phone number",
     "phonePlaceholder": "For example 0100 123 4567",
     "optional": "The Arabic name and the phone number are optional.",
-    "nameRequired": "Enter the full name.",
     "nameLatin": "Use English letters.",
     "nameArabic": "اكتب الاسم بحروف عربية.",
     "phoneInvalid": "Check the phone number.",
@@ -1416,8 +1378,7 @@
     "subtitle": "Weekends and day trips with other members",
     "details": "See the trip to {trip}",
     "gallery": "More photos",
-    "duration": "Duration",
-    "includedNone": "Nothing extra is included"
+    "duration": "Duration"
   },
   "tripBook": {
     "title": "Book trip",
@@ -1513,8 +1474,6 @@
     "home": {
       "next": "Next session",
       "now": "On now",
-      "inMinutes": "in {count} min",
-      "inHours": "in {count} h",
       "players": "Players",
       "cleared": "Cleared",
       "hold": "Medical hold",
@@ -1523,10 +1482,8 @@
       "nothingText": "Add the next training to your plan.",
       "plan": "Training plan",
       "attendance": "Attendance",
-      "myPlayers": "My players",
       "results": "Match results",
       "week": "This week",
-      "fullPlan": "Full plan",
       "rate": "Last 7 days",
       "noRate": "Not taken yet",
       "nextMatch": "Next match",
@@ -1611,8 +1568,6 @@
       "notified": "{count, plural, one {# player was notified. It now shows in their schedule.} other {# players were notified. It now shows in their schedule.}}",
       "quiet": "It now shows in the players’ schedule.",
       "back": "Back to training plan",
-      "chooseDate": "Choose the day",
-      "chooseTime": "Choose the time",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
       "heading": "Create training session",
@@ -1655,7 +1610,6 @@
     "attendance": {
       "title": "Record attendance",
       "hint": "Mark each player, or mark everyone at once, then save",
-      "hintAll": "All players marked as attended. Review, then save",
       "session": "Session",
       "choose": "Choose the session",
       "all": "Mark all as attended",
@@ -1710,7 +1664,7 @@
       "avg": "Avg rating",
       "clearance": "Clearance",
       "cleared": "Cleared",
-      "notCleared": "Not cleared",
+      "notCleared": "Medical hold",
       "editOne": "Edit analytics of {name}",
       "find": "Find",
       "clear": "Show all"
@@ -1758,8 +1712,6 @@
       "tooMany": "The team scored {score}. With the other scorers, that is too many points for this player.",
       "saved": "Analytics saved",
       "savedText": "The player sees the new numbers and your comment in My dashboard.",
-      "savedStats": "Match stats, ratings and comment updated",
-      "savedSession": "Rating and comment updated",
       "back": "Back to my players",
       "rateAll": "Rate effort, skill and teamwork, all three.",
       "stats": "Match numbers",
@@ -1767,8 +1719,6 @@
       "moreOf": "{name}: one more",
       "back2": "Back to players",
       "age": "Age {age}",
-      "shotsNote": "Totals refresh after you save.",
-      "sessionsNote": "Sessions attended",
       "noStats": "A training session has no match numbers. Rate it and write a comment.",
       "choose": "Choose a match or a session of today",
       "feedback": "Coach feedback",
@@ -1811,7 +1761,6 @@
         "RIGHT": "Right {area}",
         "BOTH": "Both sides, {area}"
       },
-      "sentDetails": "Pain {pain}/10",
       "sentAt": "Sent today, {time}",
       "noDoctorTitle": "No doctor to send it to",
       "heading": "Create injury notification",
@@ -1851,12 +1800,10 @@
       "draw": "Draw",
       "gain": "{count, plural, one {+# point} other {+# points}}",
       "scorers": "Top scorers",
-      "addScorer": "Add scorer",
       "choosePlayer": "Choose the player",
       "points": "Points",
       "remove": "Remove",
       "best": "Player of the match",
-      "chooseBest": "Choose a player",
       "nobody": "No player",
       "note": "Note for the team",
       "notePlaceholder": "The players get this with the result",
@@ -2004,7 +1951,6 @@
     "done": "{done} of {total} done",
     "times": "{count} times a day • {done} of {count} done",
     "unlocks": "Unlocks on Day {day} ({date})",
-    "taskHint": "Done {done} of {count} times today",
     "roadmap": "Your roadmap",
     "from": "From {date}",
     "range": "{from} – {to}",
@@ -2022,19 +1968,15 @@
       "Moderate": "Moderate",
       "Severe": "Severe"
     },
-    "doAvoid": "Do and avoid",
     "can": "You can",
     "avoid": "Please avoid",
     "checkUp": "Check-up with {doctor}",
     "addCalendar": "Add to calendar",
-    "calendarDenied": "Allow calendar access in your phone’s settings, then try again.",
-    "calendarFailed": "We couldn’t open your calendar.",
     "changeTime": "Change time",
     "changeText": "I’d like to change the time of my check-up on {date}. ",
     "contactIf": "Contact the medical desk if…",
     "call": "Call medical desk",
     "message": "Message {doctor}",
-    "callFailed": "We couldn’t start the call. The number is {phone}.",
     "ask": "Have a question?",
     "askText": "{doctor} usually replies within a day",
     "write": "Write your question…",
@@ -2056,11 +1998,10 @@
     "confirmedNoCheck": "{doctor} can see that you read it",
     "askDoctor": "Ask my doctor",
     "pdf": "Download PDF",
-    "pdfFailed": "We couldn’t make the PDF. Please try again.",
     "past": "Past recovery plans",
     "pastBy": "{doctor} • {date}",
     "pastCleared": "Cleared {date}",
-    "private": "Private to you and your doctor, and a parent if you are under 18. Your coach only sees “Cleared” or “Not cleared”.",
+    "private": "Private to you and your doctor, and a parent if you are under 18. Your coach only sees “Cleared” or “Medical hold”.",
     "waitingTitle": "The doctor is looking at the injury",
     "waitingText": "You’ll get a notification when the recovery plan is ready. Please rest until then.",
     "noneTitle": "No recovery plan",
@@ -2080,9 +2021,7 @@
       "more": "Show more",
       "actions": "Actions",
       "loading": "Loading",
-      "loadFailed": "This page could not be loaded",
       "retry": "Try again",
-      "stale": "This may be out of date. The last refresh failed.",
       "notFound": "Page not found",
       "notFoundText": "This address does not lead anywhere in the console.",
       "toStart": "Go to the start page",
@@ -2131,10 +2070,8 @@
     "login": {
       "title": "Staff sign in",
       "email": "Work email",
-      "emailPlaceholder": "name@club.com",
       "emailInvalid": "Enter your work email, for example name@club.com.",
       "password": "Password",
-      "passwordPlaceholder": "Enter your password",
       "passwordRequired": "Enter your password.",
       "show": "Show password",
       "hide": "Hide password",
@@ -2142,11 +2079,9 @@
       "submit": "Log in",
       "checking": "Checking…",
       "note": "For doctors, club admins and gate staff. Your role comes from your account.",
-      "memberAccount": "This account works in the Sportex mobile app, not in the staff console.",
       "codeTitle": "Enter your code",
       "codeSent": "We sent a 6-digit code to {email}.",
       "code": "Code",
-      "codeInvalid": "Enter the 6 digits from the email.",
       "startOver": "Use another account"
     },
     "reset": {
@@ -2156,12 +2091,10 @@
       "back": "Back to login",
       "sentTitle": "Check your email",
       "sent": "If {email} has an account, a link is on its way.",
-      "sentNote": "The link works once, for 30 minutes.",
       "newTitle": "Choose a new password",
       "new": "New password",
       "repeat": "Repeat the new password",
       "rules": "At least 8 characters with upper and lowercase letters, a number and a symbol.",
-      "different": "The two passwords are not the same.",
       "save": "Save the password",
       "expired": "This link was already used or has expired. Ask for a new one.",
       "again": "Send me a new link",
@@ -2237,9 +2170,7 @@
       "openCases": "Open cases",
       "openCasesHint": "In treatment or recovery",
       "onHold": "On medical hold",
-      "onHoldHint": "Not allowed to train",
       "questions": "Questions",
-      "questionsHint": "Waiting for your answer",
       "queue": "Needs your attention",
       "queueNote": "Questions and new reports come first",
       "nothing": "Nothing is waiting",
@@ -2263,7 +2194,6 @@
       "switch": "Open or closed cases",
       "open": "Open",
       "closed": "Closed",
-      "closedNote": "Newest first",
       "noClosed": "No closed cases yet"
     },
     "report": {
@@ -2380,13 +2310,9 @@
       "trail": "Club Admin",
       "subtitle": "Daily operations at a glance • {day}",
       "activeMembers": "Active members",
-      "activeMembersHint": "With a valid membership",
       "visitors": "Visitor requests",
-      "visitorsHint": "Waiting for a decision",
       "registrations": "Team registrations",
-      "registrationsHint": "Players to approve",
       "memberships": "Memberships",
-      "membershipsHint": "Desk payments and switches",
       "requests": "Needs your action",
       "requestsNote": "Oldest requests first",
       "request": "Request",
@@ -2720,7 +2646,6 @@
       "title": "Notifications",
       "subtitle": "What members and coaches sent to you.",
       "latest": "Latest",
-      "readAll": "Mark all as read",
       "read": "Mark as read",
       "new": "New",
       "none": "No notifications yet",

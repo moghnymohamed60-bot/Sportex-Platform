@@ -9,21 +9,17 @@ test('books two seats on a trip and pays for them', async ({ browser }) => {
     .first()
     .click();
   await page.getByRole('link', { name: 'Book this trip' }).click();
-  await page.getByLabel('Member ID').fill('999999');
+  await page.getByRole('textbox', { name: 'Member ID' }).fill('999999');
   await page.getByRole('button', { name: 'Verify' }).click();
   await expect(page.getByText('No member of this club has this ID.')).toBeVisible();
-  await page.getByLabel('Member ID').fill('204530');
+  await page.getByRole('textbox', { name: 'Member ID' }).fill('204530');
   await page.getByRole('button', { name: 'Verify' }).click();
-  await expect(page.getByText('Omar Khalil')).toBeVisible();
-  for (const box of await page.getByRole('checkbox').all()) {
-    const row = page.getByRole('listitem').filter({ has: box });
-    await box.setChecked(/\(You\)|Omar Khalil/.test(await row.innerText()));
-  }
+  await expect(page.getByText('Omar K.', { exact: true })).toBeVisible();
   await expect(page.getByText(/^2 x EGP/)).toBeVisible();
   await page.getByRole('button', { name: /^Confirm booking - EGP/ }).click();
   await payByCard(page);
   await expect(page.getByRole('heading', { name: 'You’re all set' })).toBeVisible();
-  await expect(page.getByText(/Omar Khalil • ID 204530/)).toBeVisible();
+  await expect(page.getByText(/Omar .* • ID 204530/)).toBeVisible();
   await openNews(page, /Ain Sokhna/);
   await page.goto('/payments');
   await expect(page.getByText(/Ain Sokhna/).first()).toBeVisible();

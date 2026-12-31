@@ -97,6 +97,19 @@ Work continues with these choices unless you change them.
 | 10  | Figma shows illustrations for trips and news                                                                        | Real photos in the same positions                                                             |
 | 11  | Zeina's injury plan appears on Haya's recovery page                                                                 | The plan belongs to Zeina, who is on medical hold                                             |
 
+Smaller decisions made while building:
+
+- **Login and settings:** no Face ID or fingerprint login, no dark mode, English only. These are phone features in Figma.
+- **Calendar and PDF:** "Add to calendar" gives an `.ics` file. "Download PDF" opens the browser's print window, where the page can be saved as a PDF.
+- **Coach:** Figma's question "Is there a gym session?" is a session type. Ratings and comments belong to one match or session. The result form lists every player. Marking a player on medical hold as present needs a reason, and the doctor is told.
+- **Doctor:** the recommendation is a standard plan chosen by fixed rules, which the doctor edits before sending. It is not AI. Blood type and allergies are not stored.
+- **Season schedule:** the coach writes the weekly plan and marks it ready. The admin can change a court, then publishes. Publishing is refused while two teams share a court. After that the admin changes or cancels one day, or every following week. The dates are fixed once published.
+- **Bookings:** payment confirms a booking. The admin marks it as seen, or cancels it with a full refund.
+- **Reports:** the sport filter narrows attendance only.
+- **Memberships:** approving a switch to Main needs three checks ticked.
+- **Visitors:** a visit can be requested from tomorrow up to 14 days ahead.
+- **Trips:** members see guests of others with a shortened name, such as "Omar K."
+
 Other business rules follow the mobile project's `docs/decisions.md`, so the two products behave the same: a 10-minute hold on unpaid courts and trip seats, refunds up to 24 hours before a court booking and 48 hours before a trip, and lockout after five wrong passwords.
 
 ## 5. Task list
@@ -121,32 +134,33 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 ### Phase 3: components
 
-- [ ] Member top bar, staff header, menu overlay, page header
-- [ ] Buttons, inputs, dropdowns, stepper, cards, chips, tables, dialogs, Success screen
-- [ ] Loading, empty and error states
+- [x] Member top bar, staff header, menu overlay, page header
+- [x] Buttons, inputs, dropdowns, stepper, cards, chips, tables, dialogs, Success screen
+- [x] Loading, empty and error states
 - **Check:** each component matches Figma at 1440 px and works at 390 px, with a keyboard, and right to left.
 
 ### Phase 4: login
 
-- [ ] Splash and session check
-- [ ] Sign-up with emailed code, including not matched and email taken
-- [ ] Member and staff login, reset password, lockout, rate limits
+- [x] Splash and session check
+- [x] Sign-up with emailed code, including not matched and email taken
+- [x] Member and staff login, reset password, lockout, rate limits
 - **Check:** workflow 1 passes. Each role reaches only its own area.
 
 ### Phase 5: member
 
-- [ ] Home, schedule, dashboard, standings, notifications, profile, settings
-- [ ] Booking, checkout, confirmed, cancel, payment errors
-- [ ] `MockPaymentProvider`, then Paymob sandbox
-- [ ] Join a sport and registration status
-- [ ] Membership, renewal, switch to Main with 8 documents, family
+- [x] Home, schedule, dashboard, standings, notifications, profile, settings
+- [x] Booking, checkout, confirmed, cancel, payment errors
+- [x] `MockPaymentProvider`
+- [ ] Paymob sandbox: written, not tried, because the keys are missing
+- [x] Join a sport and registration status
+- [x] Membership, renewal, switch to Main with 8 documents, family
 - **Check:** workflows 2, 3, 5 and 6 pass. Two members booking one slot at once gives one booking.
 
 ### Phase 6: visitors and trips
 
-- [ ] Invite, pending, rejected, cancelled, QR pass, share link, PDF
+- [x] Invite, pending, rejected, cancelled, QR pass, share link, PDF
 - [x] Admin review and gate scan
-- [ ] Trips, gallery, booking, confirmed, admin management
+- [x] Trips, gallery, booking, confirmed, admin management
 - **Check:** workflows 4 and 9 pass. A second scan, a wrong day and a cancelled pass are refused.
 
 ### Phase 7: coach

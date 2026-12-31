@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { EntryCard } from '@/components/entry/panel';
 import { ResetPassword } from '@/components/entry/reset';
+import { Texts } from '@/components/texts';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('reset'))('newTitle') };
@@ -12,7 +13,9 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<'/re
   const { token } = await searchParams;
   return (
     <EntryCard>
-      <ResetPassword token={typeof token === 'string' ? token : ''} />
+      <Texts area="entry">
+        <ResetPassword token={typeof token === 'string' ? token : ''} />
+      </Texts>
     </EntryCard>
   );
 }

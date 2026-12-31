@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { TripBill } from '@/components/trips/parts';
+import { TripBill } from '@/components/trips/bill';
+import { BillPhoto } from '@/components/trips/parts';
 import { TripPay } from '@/components/trips/trip-pay';
 import { ButtonLink } from '@/components/ui/button';
 import { Card, Empty, Facts, PageHead, Success } from '@/components/ui/parts';
@@ -93,7 +94,7 @@ export default async function TripCheckoutPage({ searchParams }: PageProps<'/tri
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_390px]">
         <Card title={t('tripBook.passengers')}>{list}</Card>
         <Card>
-          <TripBill trip={trip} count={passengers.length} />
+          <TripBill trip={trip} count={passengers.length} photo={<BillPhoto id={trip.imageId} />} />
           <div className="mt-4">
             <TripPay
               tripId={trip.id}

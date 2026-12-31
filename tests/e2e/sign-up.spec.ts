@@ -31,7 +31,7 @@ test('signs up with a membership number and an emailed code', async ({ page }) =
 
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Log In', exact: true }).click();
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await page.waitForURL('**/home');
   await expect(page.getByRole('heading', { name: /Nadine/ })).toBeVisible();
 });

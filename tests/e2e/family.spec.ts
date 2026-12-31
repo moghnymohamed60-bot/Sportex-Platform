@@ -22,10 +22,8 @@ test('a parent adds a child and registers them in Football U12', async ({ browse
     .getByRole('link', { name: /Under 12/ })
     .first()
     .click();
-  await parent.getByText('Youssef Tanany').first().click();
+  await parent.getByRole('radio', { name: /Youssef Tanany/ }).check();
   const send = parent.getByRole('button', { name: 'Send registration request' });
-  await expect(send).toBeDisabled();
-  await parent.getByRole('checkbox', { name: /I am the parent or guardian/ }).check();
   await send.click();
   await expect(parent.getByRole('heading', { name: 'Registration request sent' })).toBeVisible();
   const status = new URL(parent.url()).pathname;

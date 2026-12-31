@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, type Browser, type Page } from '@playwright/test';
@@ -20,8 +21,16 @@ export async function as(browser: Browser, person: Person): Promise<Page> {
   const context = await browser.newContext();
   const answer = await context.request.post('/api/v1/auth/login', {
     data: { email: people[person], password },
+    // Everybody comes from a place of their own, or the login limit stops the tests.
+    headers: {
+      'x-forwarded-for': `10.${Array.from({ length: 3 }, () => randomInt(256)).join('.')}`,
+    },
   });
   expect(answer.ok()).toBe(true);
+  // Each area gets only its own texts, so a dialog could ask for one that was not sent.
+  context.on('console', (message) => {
+    if (message.text().includes('MISSING_MESSAGE')) throw new Error(message.text());
+  });
   return context.newPage();
 }
 
