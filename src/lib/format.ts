@@ -1,3 +1,5 @@
+import type { Period } from '@/shared';
+
 const LOCALE = 'en-GB';
 const ZONE = 'Africa/Cairo';
 
@@ -31,6 +33,9 @@ export const shortWeekday = (value: string) => show(value, { weekday: 'short' })
 /** "December 2026" */
 export const monthYear = (value: string) =>
   show(value.length === 7 ? `${value}-01` : value, { month: 'long', year: 'numeric' });
+/** "Dec 2026" */
+export const shortMonthYear = (value: string) =>
+  show(`${value}-01`, { month: 'short', year: 'numeric' });
 export const month = (value: string) =>
   show(value.length === 7 ? `${value}-01` : value, { month: 'long' });
 export const shortMonth = (value: string) =>
@@ -59,6 +64,23 @@ export const clubDay = (value: string) =>
 /** "1,500" for 150000 piastres. */
 export const pounds = (piastres: number) =>
   (piastres / 100).toLocaleString('en', { maximumFractionDigits: 2 });
+
+/** "+12.5%" for 0.125. */
+export const change = (share: number) =>
+  new Intl.NumberFormat(LOCALE, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  }).format(share);
+/** "12.5%" for 0.125. */
+export const percent = (share: number) =>
+  new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 1 }).format(share);
+
+/** "December 2026", "Q4 2026" or "2026". */
+export const periodName = ({ by, at }: Pick<Period, 'by' | 'at'>) =>
+  by === 'month' ? monthYear(at) : by === 'quarter' ? `${at.slice(5)} ${at.slice(0, 4)}` : at;
+/** "1 Dec 2026 – 6 Dec 2026" */
+export const days = ({ from, to }: { from: string; to: string }) => `${date(from)} – ${date(to)}`;
 
 /** "HT" for Haya Tanany. Titles such as "Dr." do not count. */
 export const initials = (name: string) =>

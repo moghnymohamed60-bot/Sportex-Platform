@@ -34,6 +34,7 @@ import { MockPaymentProvider } from './payments/mock.provider';
 import type { PaymentProvider } from './payments/payment-provider';
 import { PaymentsService } from './payments/payments.service';
 import { EquipmentService } from './operations/equipment.service';
+import { FinanceService } from './operations/finance.service';
 import { MaintenanceService } from './operations/maintenance.service';
 import { ReportsService } from './operations/reports.service';
 import { ScheduleService } from './operations/schedule.service';
@@ -126,6 +127,7 @@ export function createServices(
   const recovery = new RecoveryService(db, member, notices, clock);
 
   const reports = new ReportsService(db, notifier, clock);
+  const finance = new FinanceService(db, clock);
   const schedule = new ScheduleService(db, notifier, clock);
   const seasons = new SeasonService(db, coach, notifier, clock);
   const maintenance = new MaintenanceService(db, bookings, clock);
@@ -163,6 +165,7 @@ export function createServices(
     medicalFiles,
     recovery,
     reports,
+    finance,
     schedule,
     seasons,
     maintenance,

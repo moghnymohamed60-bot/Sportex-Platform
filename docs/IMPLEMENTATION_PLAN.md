@@ -103,9 +103,10 @@ Smaller decisions made while building:
 - **Calendar and PDF:** "Add to calendar" gives an `.ics` file. "Download PDF" opens the browser's print window, where the page can be saved as a PDF.
 - **Coach:** Figma's question "Is there a gym session?" is a session type. Ratings and comments belong to one match or session. The result form lists every player. Marking a player on medical hold as present needs a reason, and the doctor is told.
 - **Doctor:** the recommendation is a standard plan chosen by fixed rules, which the doctor edits before sending. It is not AI. Blood type and allergies are not stored.
-- **Season schedule:** the coach writes the weekly plan and marks it ready. The admin can change a court, then publishes. Publishing is refused while two teams share a court. After that the admin changes or cancels one day, or every following week. The dates are fixed once published.
+- **Season schedule:** the coach writes the weekly plan and marks it ready, or the admin places the training times on a week calendar (draw, move and stretch), which makes the plan ready too. The admin then publishes. Publishing is refused while two teams share a court. After that the admin changes or cancels one day, or every following week. The dates are fixed once published.
 - **Bookings:** payment confirms a booking. The admin marks it as seen, or cancels it with a full refund.
-- **Reports:** the sport filter narrows attendance only.
+- **Reports:** by month, quarter, calendar year or any other days, each beside the period before. A running period is compared with as many days. The sport filter narrows the sports and the attendance only. Both reports can be taken out as Excel and PDF.
+- **Finance report:** revenue on the accrual basis (IFRS 15, Egyptian standard 48). Courts are earned when the game ends, trips when they end, memberships day by day; gym, academy and visitor fees when they are paid, because the days they cover are not stored. What is paid and not delivered shows as unearned revenue, with a roll-forward that always balances. The Excel file has working formulas and a ledger with membership numbers, no names. The site stores no costs and no VAT, so it is not a profit and loss statement. Court balances due at the club are shown beside the revenue, not in it. Every export is written to the audit log. The report belongs to the admin: there is no finance role.
 - **Memberships:** approving a switch to Main needs three checks ticked.
 - **Visitors:** a visit can be requested from tomorrow up to 14 days ahead.
 - **Trips:** members see guests of others with a shortened name, such as "Omar K."
@@ -174,6 +175,7 @@ Each phase ends with type check, lint, tests, a browser comparison with Figma, a
 
 - [x] Medical desk, inbox, diagnosis, uploads and recommendation, reports, clearance
 - [x] My Recovery with confirmation
+- [x] Season week calendar, monthly, quarterly and annual reports, finance report with Excel and PDF
 - [x] Admin overview, players and teams, sessions, season schedule, reports, equipment, facilities, news, memberships
 - **Check:** workflow 8 passes. Tests show a coach cannot get a diagnosis from any route, and every medical read is logged.
 

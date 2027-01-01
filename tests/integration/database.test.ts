@@ -92,7 +92,7 @@ describe('demo club', () => {
     expect(await gezira.teamPlayer.count({ where: { teamId: team.id } })).toBe(20);
     const [courts, trips, sports] = await Promise.all([
       gezira.court.findMany(),
-      gezira.trip.findMany(),
+      gezira.trip.findMany({ where: { status: 'OPEN' } }),
       gezira.sport.findMany(),
     ]);
     expect([courts.length, trips.length, sports.length]).toEqual([4, 6, 22]);

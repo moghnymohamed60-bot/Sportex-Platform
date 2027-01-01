@@ -178,6 +178,7 @@ export class TripsService implements PaidHandler {
           people: passengers.length,
           totalPiastres: trip.pricePiastres * passengers.length,
           holdExpiresAt: new Date(Date.now() + holdMinutes * 60_000),
+          createdAt: this.clock.now(),
           passengers: {
             create: passengers.map(({ id }) => ({ clubId, memberId: id, seatOnTripId: tripId })),
           },

@@ -1,6 +1,12 @@
 import {
   addDays,
+  comparedWith,
+  daysBefore,
+  daysBetween,
+  periodFrom,
   injurySummarySchema,
+  isOtherDays,
+  onlyParts,
   operationsSchema,
   shortTeamName,
   todayIn,
@@ -26,6 +32,19 @@ import { COUNTED } from '../member/player-numbers';
 import { NotifierService } from '../notifications/notifier.service';
 
 const utcDay = (day: string) => new Date(`${day}T00:00:00Z`);
+
+/** The days a report is about, and the days it is compared with. */
+function spanOf(query: OperationsQuery, today: string) {
+  const { from: start, to: end } = query;
+  if (isOtherDays(query)) {
+    const from = start ?? `${today.slice(0, 7)}-01`;
+    const to = end && end >= from ? end : today < from ? from : today;
+    return { from, to, earlier: daysBefore({ from, to }) };
+  }
+  const period = periodFrom(query, today);
+  const { until, previous } = comparedWith(period, today);
+  return { from: period.from, to: until, earlier: previous };
+}
 
 const SENT = { sentAt: { not: null } };
 
@@ -107,11 +126,11 @@ export class ReportsService {
   /** The office's own page. Without dates it covers this month so far. */
   async operations(actor: Actor, query: OperationsQuery): Promise<AdminReports> {
     const { db, today } = await this.load(actor);
-    const from = query.from ?? `${today.slice(0, 7)}-01`;
-    const to = query.to && query.to >= from ? query.to : today < from ? from : today;
-    const [sports, preview, rows, opened] = await Promise.all([
+    const { from, to, earlier } = spanOf(query, today);
+    const [sports, preview, before, rows, opened] = await Promise.all([
       db.sport.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } }),
       this.figures(actor, { from, to, sport: query.sport }),
+      this.figures(actor, { ...earlier, sport: query.sport }),
       db.report.findMany({
         where: SENT,
         include: { createdBy: { include: { staff: true } } },
@@ -126,6 +145,7 @@ export class ReportsService {
       to,
       sports: sports.map(({ id, name }) => ({ id, name })),
       preview,
+      before: { ...before, ...earlier },
       reports: rows.map((row) => ({
         ...headOf(row),
         kind: row.kind,
@@ -138,14 +158,7 @@ export class ReportsService {
   async saveOperations(actor: Actor, input: SaveReportInput): Promise<{ id: string }> {
     const { now } = await this.load(actor);
     const all = await this.figures(actor, input);
-    const has = (part: (typeof input.parts)[number]) => input.parts.includes(part);
-    const figures: Operations = {
-      sport: all.sport,
-      members: has('MEMBERS') ? all.members : null,
-      revenue: has('REVENUE') ? all.revenue : null,
-      attendance: has('ATTENDANCE') ? all.attendance : null,
-      visitors: has('VISITORS') ? all.visitors : null,
-    };
+    const figures = onlyParts(all, input.parts);
     const { id } = await this.prisma.unscoped.report.create({
       data: {
         clubId: actor.clubId,
@@ -226,6 +239,56 @@ export class ReportsService {
       startsAt: period,
       ...(sport && { team: { sportId: sport } }),
     };
+    const registrations = { createdAt: period, team: { is: { ...(sport && { sportId: sport }) } } };
+    const more = Promise.all([
+      db.membership.count({
+        where: { status: { in: ['ACTIVE', 'EXPIRED'] }, renewal: { completedAt: period } },
+      }),
+      db.membershipSwitchRequest.count({ where: { status: 'APPROVED', reviewedAt: period } }),
+      db.court.findMany({
+        where: { deletedAt: null },
+        include: { courtOpeningHours: true },
+        orderBy: { name: 'asc' },
+      }),
+      db.booking.findMany({
+        where: { status: { in: ['CONFIRMED', 'CANCELLED'] }, startsAt: period },
+        select: { courtId: true, status: true, startsAt: true, endsAt: true },
+      }),
+      db.sport.findMany({
+        where: { isActive: true, ...(sport && { id: sport }) },
+        orderBy: { name: 'asc' },
+      }),
+      db.teamRegistration.findMany({
+        where: registrations,
+        select: { status: true, team: { select: { sportId: true } } },
+      }),
+      db.teamPlayer.findMany({
+        where: { joinedOn: { lte: utcDay(to) }, ...(sport && { team: { sportId: sport } }) },
+        select: { joinedOn: true, leftOn: true, team: { select: { sportId: true } } },
+      }),
+      db.tripBooking.findMany({
+        where: { createdAt: period, status: { in: ['CONFIRMED', 'CANCELLED'] } },
+        select: {
+          status: true,
+          people: true,
+          trip: { select: { id: true, title: true, startsAt: true, capacity: true } },
+        },
+      }),
+      db.tripPassenger.groupBy({
+        by: ['seatOnTripId'],
+        where: { seatOnTripId: { not: null } },
+        _count: true,
+      }),
+      db.match.count({
+        where: {
+          status: 'PLAYED',
+          startsAt: period,
+          ...(sport && { team: { sportId: sport } }),
+        },
+      }),
+      db.visitorInvite.count({ where: { createdAt: period } }),
+      db.equipmentRequest.findMany({ where: { createdAt: period }, select: { status: true } }),
+    ]);
     const [joined, active, paid, refunds, sessions, attended, total, entries] = await Promise.all([
       db.member.count({
         where: { deletedAt: null, memberSince: { gte: utcDay(from), lte: utcDay(to) } },
@@ -263,15 +326,84 @@ export class ReportsService {
       money.set(purpose, (money.get(purpose) ?? 0) + piastres);
     for (const { purpose, amountPiastres } of paid) add(purpose, amountPiastres);
     for (const { payment, amountPiastres } of refunds) add(payment.purpose, -amountPiastres);
+    const [
+      renewed,
+      switched,
+      courts,
+      games,
+      sports,
+      asked,
+      players,
+      seats,
+      taken,
+      matches,
+      invited,
+      equipment,
+    ] = await more;
+    const weekdays = Array.from({ length: 7 }, (_, weekday) => {
+      const first = (weekday - new Date(`${from}T00:00:00Z`).getUTCDay() + 7) % 7;
+      const rest = daysBetween(from, to) - first;
+      return rest < 0 ? 0 : Math.floor(rest / 7) + 1;
+    });
+    const trips = new Map(seats.map(({ trip }) => [trip.id, trip]));
     const admitted = entries.filter(({ action }) => action === 'VISITOR_ENTERED').length;
     return {
       sport: chosen?.name ?? null,
-      members: { joined, active },
+      members: { joined, active, renewed, switched },
       revenue: [...money]
         .map(([purpose, piastres]) => ({ purpose, piastres }))
         .sort((a, b) => b.piastres - a.piastres),
-      attendance: { sessions, attended, total },
-      visitors: { admitted, denied: entries.length - admitted },
+      attendance: { sessions, attended, total, matches },
+      visitors: { admitted, denied: entries.length - admitted, invited },
+      bookings: courts.map(({ id, name, courtOpeningHours }) => {
+        const all = games.filter(({ courtId }) => courtId === id);
+        const played = all.filter(({ status }) => status === 'CONFIRMED');
+        return {
+          court: name,
+          bookings: played.length,
+          hours: played.reduce((sum, row) => sum + (+row.endsAt - +row.startsAt) / 3_600_000, 0),
+          open: courtOpeningHours.reduce(
+            (sum, { weekday, opensHour, closesHour }) =>
+              sum + (closesHour - opensHour) * (weekdays[weekday] ?? 0),
+            0,
+          ),
+          cancelled: all.length - played.length,
+        };
+      }),
+      sports: sports.map(({ id, name }) => {
+        const own = asked.filter(({ team }) => team.sportId === id);
+        const squad = players.filter(({ team }) => team.sportId === id);
+        const within = (at: Date | null) => !!at && at >= utcDay(from) && at <= utcDay(to);
+        return {
+          sport: name,
+          requests: own.length,
+          approved: own.filter(({ status }) => status === 'APPROVED').length,
+          waiting: own.filter(({ status }) => status === 'PENDING').length,
+          joined: squad.filter(({ joinedOn }) => within(joinedOn)).length,
+          left: squad.filter(({ leftOn }) => within(leftOn)).length,
+          players: squad.filter(({ leftOn }) => !leftOn || leftOn > utcDay(to)).length,
+        };
+      }),
+      trips: [...trips.values()]
+        .sort((a, b) => +a.startsAt - +b.startsAt)
+        .map(({ id, title, startsAt, capacity }) => {
+          const own = seats.filter(({ trip }) => trip.id === id);
+          const sure = own.filter(({ status }) => status === 'CONFIRMED');
+          return {
+            trip: title,
+            startsOn: todayIn(club.timezone, startsAt),
+            bookings: sure.length,
+            people: sure.reduce((sum, { people }) => sum + people, 0),
+            cancelled: own.length - sure.length,
+            taken: taken.find(({ seatOnTripId }) => seatOnTripId === id)?._count ?? 0,
+            capacity,
+          };
+        }),
+      equipment: {
+        requests: equipment.length,
+        confirmed: equipment.filter(({ status }) => status === 'CONFIRMED').length,
+        ordered: equipment.filter(({ status }) => status === 'ORDERED').length,
+      },
     };
   }
 

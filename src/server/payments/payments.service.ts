@@ -193,6 +193,7 @@ export class PaymentsService {
         paymentId: payment.id,
         amountPiastres: payment.amountPiastres,
         reason,
+        createdAt: this.clock.now(),
       },
     });
   }

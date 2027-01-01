@@ -13,7 +13,7 @@ const starts: Record<string, { person?: Person; from: string[] }> = {
   admin: { person: 'admin', from: ['/admin', '/admin/players?tab=teams', '/admin/visitors/scan'] },
   gate: { person: 'gate', from: ['/gate'] },
 };
-const files = /\.ics|\/api\//;
+const files = /\.ics|\/api\/|\/(xlsx|pdf)\?/;
 const ID = /[0-9a-f]{8}-[0-9a-f-]{27}|\d{4}-\d{2}-\d{2}/g;
 
 /** One page of each kind. Two bookings look the same, so one is enough. */

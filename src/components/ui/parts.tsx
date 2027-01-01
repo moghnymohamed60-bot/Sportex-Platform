@@ -407,7 +407,7 @@ export const Table = ({
     role="region"
     aria-label={label}
   >
-    <table className="w-full min-w-max border-collapse text-sm [&_td]:border-t [&_td]:border-border [&_td]:py-3 [&_td]:pe-6 [&_td:last-child]:pe-0 [&_th]:pb-2 [&_th]:pe-6 [&_th]:text-start [&_th]:text-xs [&_th]:font-semibold [&_th]:text-steel">
+    <table className="w-full min-w-max border-collapse text-sm [&_td]:border-t [&_td]:border-border [&_td]:py-3 [&_td]:pe-6 [&_td:last-child]:pe-0 [&_th]:pb-2 [&_th]:pe-6 [&_th:last-child]:pe-0 [&_th]:text-start [&_th]:text-xs [&_th]:font-semibold [&_th]:text-steel">
       <thead>
         <tr>
           {head.map((cell, index) => (

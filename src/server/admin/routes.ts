@@ -6,6 +6,7 @@ import {
   clubCancelBookingSchema,
   movePlayerSchema,
   operationsQuerySchema,
+  periodQuerySchema,
   remindCoachSchema,
   saveReportSchema,
   saveSeasonSchema,
@@ -143,6 +144,9 @@ export const adminRoutes = [
     '/admin/season-plans/remind',
     { body: remindCoachSchema, limit: [20, HOUR], status: 200 },
     ({ s, actor, body }) => s.seasons.remind(actor, body),
+  ),
+  admin.get('/admin/finance', { query: periodQuerySchema }, ({ s, actor, query }) =>
+    s.finance.report(actor, query),
   ),
   admin.get('/admin/reports', { query: operationsQuerySchema }, ({ s, actor, query }) =>
     s.reports.operations(actor, query),

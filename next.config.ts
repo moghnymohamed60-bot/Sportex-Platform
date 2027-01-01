@@ -6,7 +6,7 @@ const config: NextConfig = {
   // The widths scripts/fetch-images.ts makes. The files are served as they are.
   images: { deviceSizes: [480, 960, 1600], imageSizes: [] },
   turbopack: { root: import.meta.dirname },
-  serverExternalPackages: ['@node-rs/argon2', 'mariadb', 'pg'],
+  serverExternalPackages: ['@node-rs/argon2', 'mariadb', 'pdfkit', 'pg'],
   headers: () =>
     Promise.resolve([
       {

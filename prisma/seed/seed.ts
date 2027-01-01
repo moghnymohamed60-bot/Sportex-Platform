@@ -5,6 +5,7 @@ import type { PrismaClient } from '../../src/generated/mysql/client.ts';
 import type { StaffRole } from '../../src/generated/mysql/enums.ts';
 import { attendanceFor } from './attendance.ts';
 import * as data from './data.ts';
+import { seedHistory } from './history.ts';
 import { seedClubOperations } from './operations.ts';
 
 const egp = (amount: number) => amount * 100;
@@ -689,6 +690,7 @@ async function seed(tx: PrismaClient, passwordHash: string) {
           tripId: trip.id,
           memberId,
           reference: key,
+          createdAt: zonedToUtc('2026-12-02', '12:00'),
           people: 1,
           totalPiastres: egp(t.egp),
           status: 'CONFIRMED',
@@ -744,6 +746,8 @@ async function seed(tx: PrismaClient, passwordHash: string) {
   });
   await tx.payment.update({ where: { id: renewal.id }, data: { renewalId } });
   await tx.membership.update({ where: { id: haya.membershipId }, data: { renewalId } });
+
+  await seedHistory(tx, { clubId, members: others, planId: plans.AFFILIATE.id });
 
   // News, contact details and notifications
   await tx.setting.create({

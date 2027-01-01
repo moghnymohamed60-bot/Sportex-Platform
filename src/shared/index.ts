@@ -11,6 +11,8 @@ export * from './visitors';
 export * from './trips';
 export * from './coach';
 export * from './medical';
+export * from './period';
+export * from './finance';
 export * from './reports';
 export * from './admin';
 export * from './teams';
