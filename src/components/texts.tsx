@@ -22,7 +22,7 @@ const areas = {
       ...['stages', 'clearanceStatus'],
     ].map(staff),
   ],
-  admin: ['admin', 'staff', 'payments'],
+  admin: ['admin', 'staff', 'payments', 'coach.type'],
   gate: ['gate', 'form', 'review'].map(staff),
 };
 

@@ -1,6 +1,8 @@
 import {
+  addWeeklySchema,
   adjustSessionSchema,
   adminWeekQuerySchema,
+  changeWeeklySchema,
   clubCancelBookingSchema,
   movePlayerSchema,
   operationsQuerySchema,
@@ -121,6 +123,15 @@ export const adminRoutes = [
   ),
   admin.put('/admin/seasons/:id', { body: saveSeasonSchema }, ({ s, actor, params, body }) =>
     s.seasons.save(actor, params.id, body),
+  ),
+  admin.post('/admin/weekly', { body: addWeeklySchema }, ({ s, actor, body }) =>
+    s.seasons.addWeekly(actor, body),
+  ),
+  admin.put('/admin/weekly/:id/time', { body: changeWeeklySchema }, ({ s, actor, params, body }) =>
+    s.seasons.changeWeekly(actor, params.id, body),
+  ),
+  admin.delete('/admin/weekly/:id', {}, ({ s, actor, params }) =>
+    s.seasons.removeWeekly(actor, params.id),
   ),
   admin.put('/admin/weekly/:id', { body: weeklyCourtSchema }, ({ s, actor, params, body }) =>
     s.seasons.moveWeekly(actor, params.id, body.facilityId),

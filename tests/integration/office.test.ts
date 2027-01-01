@@ -306,6 +306,70 @@ describe('a season', () => {
     );
     await remind(await teamId('basketball', 'Under 12')).expect(409);
   });
+
+  it('lets the office place the training times itself', async () => {
+    const team = await teamId('basketball', 'Under 12');
+    const under14 = await teamId('basketball', 'Under 14');
+    const summer = await prisma.season.findFirstOrThrow({ where: { name: 'Summer season' } });
+    const hall1 = await placeId('Indoor Hall 1');
+    const hall2 = await placeId('Indoor Hall 2');
+    const read = () =>
+      admin.read(`admin/season?season=${summer.id}&team=${team}`, seasonPageSchema);
+    const slot = {
+      from: '16:00',
+      to: '17:30',
+      title: 'Ball handling',
+      type: 'COURT',
+      facilityId: hall1,
+    };
+    const add = (body: object) =>
+      admin.post('admin/weekly').send({ teamId: team, seasonId: summer.id, ...slot, ...body });
+    await coach
+      .post('admin/weekly')
+      .send({ teamId: team, seasonId: summer.id, weekdays: [0], ...slot })
+      .expect(403);
+    await add({ weekdays: [] }).expect(400);
+    await add({ weekdays: [0], to: '15:00' }).expect(400);
+    await add({ weekdays: [0], facilityId: summer.id }).expect(400);
+    await add({ weekdays: [0], teamId: summer.id }).expect(404);
+    expect((await add({ weekdays: [0, 2, 2] }).expect(201)).body).toEqual({ added: 2 });
+    // The team itself, and then another team in the same hall.
+    await add({ weekdays: [2], facilityId: hall2 }).expect(409);
+    const clash = await add({ teamId: under14, weekdays: [1, 2] }).expect(409);
+    expect(clash.body.message).toContain('Indoor Hall 1 is with Basketball U12 on Tuesday');
+    await add({ teamId: under14, weekdays: [2], facilityId: hall2 }).expect(201);
+
+    const page = await read();
+    expect(page.team).toMatchObject({ status: 'READY', week: [{ weekday: 0 }, { weekday: 2 }] });
+    expect(page.others).toMatchObject([
+      { team: 'Basketball U14', weekday: 2, coach: 'Ahmed Samir' },
+    ]);
+    const id = page.team?.week[1]?.id as string;
+    const change = (body: object) =>
+      admin.put(`admin/weekly/${id}/time`).send({ weekday: 2, ...slot, ...body });
+    await change({ facilityId: hall2 }).expect(409);
+    await change({ weekday: 0, from: '17:00', to: '18:00' }).expect(409);
+    await change({ weekday: 3, from: '16:30', to: '18:00' }).expect(204);
+    expect((await read()).team?.week[1]).toMatchObject({ id, weekday: 3, from: '16:30' });
+
+    const { sessions } = (
+      await admin.post(`admin/season-plans/${page.team?.planId}/publish`).expect(200)
+    ).body;
+    const made = (await read()).calendar.filter(({ sessionId }) => sessionId);
+    expect(made).toHaveLength(sessions);
+    await change({}).expect(409);
+    await admin.delete(`admin/weekly/${id}`).expect(409);
+
+    // A week without training is no plan.
+    const other = await prisma.trainingPlanSession.findFirstOrThrow({
+      where: { plan: { teamId: under14, seasonId: summer.id } },
+    });
+    await admin.delete(`admin/weekly/${other.id}`).expect(204);
+    await admin.delete(`admin/weekly/${other.id}`).expect(404);
+    expect(
+      await prisma.trainingPlan.count({ where: { teamId: under14, seasonId: summer.id } }),
+    ).toBe(0);
+  });
 });
 
 describe('reports and the overview', () => {

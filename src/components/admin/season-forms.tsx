@@ -1,11 +1,13 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useFieldArray } from 'react-hook-form';
+import { useState } from 'react';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Select, TextField } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
 import { Notice } from '@/components/ui/parts';
+import { cx } from '@/lib/cx';
 import {
   saveSeasonSchema,
   type Season,
@@ -13,9 +15,18 @@ import {
   type WeeklySession,
   weeklyCourtSchema,
 } from '@/shared';
+import { RangeCalendar } from './range-calendar';
 import { DialogButton, SaveForm, useSave } from './save-form';
 
-export function SeasonButton({ season, locked }: { season?: Season; locked?: boolean }) {
+export function SeasonButton({
+  season,
+  today,
+  locked,
+}: {
+  season?: Season;
+  today: string;
+  locked?: boolean;
+}) {
   const t = useTranslations('admin.season');
   const title = t(season ? 'edit' : 'new');
   return (
@@ -23,17 +34,19 @@ export function SeasonButton({ season, locked }: { season?: Season; locked?: boo
       variant={season ? 'outline' : 'primary'}
       title={title}
       label={title}
-      form={(close) => <SeasonForm season={season} locked={locked} close={close} />}
+      form={(close) => <SeasonForm season={season} today={today} locked={locked} close={close} />}
     />
   );
 }
 
 function SeasonForm({
   season,
+  today,
   locked,
   close,
 }: {
   season?: Season;
+  today: string;
   locked?: boolean;
   close: () => void;
 }) {
@@ -57,11 +70,37 @@ function SeasonForm({
   });
   const { control, register } = form;
   const breaks = useFieldArray({ control, name: 'breaks' });
+  const [startsOn, endsOn, pauses] = useWatch({ control, name: ['startsOn', 'endsOn', 'breaks'] });
+  // The calendar fills the dates of the season, or of the break that is being written.
+  const [active, setActive] = useState<number | null>(null);
+  const pause = active === null ? undefined : pauses[active];
+  const pick = (day: string) => {
+    const old = pause ?? { startsOn, endsOn };
+    const set = (name: 'startsOn' | 'endsOn', value: string) =>
+      form.setValue(pause ? `breaks.${active as number}.${name}` : name, value, {
+        shouldValidate: form.formState.isSubmitted,
+      });
+    if (!old.startsOn || old.endsOn || day < old.startsOn) {
+      set('startsOn', day);
+      set('endsOn', '');
+    } else {
+      set('endsOn', day);
+    }
+  };
   return (
     <SaveForm send={send} label={t('save')} cancel={close}>
       {locked && <Notice>{t('locked')}</Notice>}
       <TextField label={t('name')} error={errors.name?.message} {...register('name')} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      {!locked && (
+        <RangeCalendar
+          label={pause ? t('pickBreak', { name: pause.name || t('legend.BREAK') }) : t('pick')}
+          today={today}
+          season={{ startsOn, endsOn }}
+          breaks={pauses}
+          onPick={pick}
+        />
+      )}
+      <div className="grid gap-4 sm:grid-cols-2" onFocus={() => setActive(null)}>
         <TextField
           type="date"
           readOnly={locked}
@@ -80,7 +119,14 @@ function SeasonForm({
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-semibold">{t('breaks')}</legend>
         {breaks.fields.map((field, index) => (
-          <div key={field.id} className="space-y-3 rounded-xl border border-border p-4">
+          <div
+            key={field.id}
+            onFocus={() => setActive(index)}
+            className={cx(
+              'space-y-3 rounded-xl border p-4',
+              active === index ? 'border-blue' : 'border-border',
+            )}
+          >
             <div className="flex items-end gap-2">
               <TextField
                 className="grow"
@@ -93,7 +139,10 @@ function SeasonForm({
                 <button
                   type="button"
                   aria-label={t('removeBreak', { name: field.name || String(index + 1) })}
-                  onClick={() => breaks.remove(index)}
+                  onClick={() => {
+                    breaks.remove(index);
+                    setActive(null);
+                  }}
                   className="grid size-12 shrink-0 place-items-center rounded-xl text-red hover:bg-red-tint"
                 >
                   <Icon name="trash" />
@@ -121,7 +170,10 @@ function SeasonForm({
         {!locked && breaks.fields.length < 10 && (
           <Button
             variant="outline"
-            onClick={() => breaks.append({ name: '', startsOn: '', endsOn: '' })}
+            onClick={() => {
+              breaks.append({ name: '', startsOn: '', endsOn: '' });
+              setActive(breaks.fields.length);
+            }}
           >
             + {t('addBreak')}
           </Button>
@@ -131,26 +183,8 @@ function SeasonForm({
   );
 }
 
-export function WeeklyCourtButton({
-  weekly,
-  places,
-}: {
-  weekly: WeeklySession;
-  places: SeasonPage['places'];
-}) {
-  const t = useTranslations('admin.season');
-  return (
-    <DialogButton
-      variant={weekly.clash ? 'primary' : 'outline'}
-      title={t('courtOne', { title: weekly.title })}
-      label={t('court')}
-      aria-label={t('courtOne', { title: weekly.title })}
-      form={(close) => <WeeklyCourtForm weekly={weekly} places={places} close={close} />}
-    />
-  );
-}
-
-function WeeklyCourtForm({
+/** A published training keeps its time. Only its place can still change for every week. */
+export function WeeklyCourtForm({
   weekly,
   places,
   close,

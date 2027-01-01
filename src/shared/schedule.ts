@@ -67,6 +67,8 @@ export const adjustSessionSchema = z
 
 // ---- Seasons
 
+/** The most training times a team can have in a week. */
+export const WEEKLY_MOST = 14;
 export const seasonPlanStates = ['NONE', 'DRAFT', 'READY', 'PUBLISHED'] as const;
 const breakSchema = z.object({ name: z.string(), startsOn: day, endsOn: day });
 const seasonSchema = z.object({
@@ -136,6 +138,18 @@ export const seasonPageSchema = z.object({
     }),
   ),
   places: z.array(place),
+  /** What every other team of the club has in its week, in any sport. */
+  others: z.array(
+    z.object({
+      id: z.string(),
+      weekday: z.number(),
+      from: z.string(),
+      to: z.string(),
+      team: z.string(),
+      coach: z.string().nullable(),
+      place: place.nullable(),
+    }),
+  ),
 });
 export const seasonQuerySchema = z.object({
   season: z.uuid().optional(),
@@ -187,27 +201,36 @@ export const coachSeasonSchema = z.object({
   clashes: z.array(seasonClashSchema),
   places: z.array(place),
 });
+const weeklyFields = {
+  from: clockTime,
+  to: clockTime,
+  title: z.string().trim().min(2, 'Write what you train.').max(80),
+  type: z.enum(['COURT', 'GYM']),
+  facilityId: z.uuid('Choose a place.'),
+};
+const weekday = z.number().int().min(0).max(6);
 export const saveSeasonPlanSchema = z.object({
   teamId: z.uuid(),
   seasonId: z.uuid(),
   /** True hands the plan to the club's office. */
   ready: z.boolean(),
   sessions: z
-    .array(
-      z
-        .object({
-          weekday: z.number().int().min(0).max(6),
-          from: clockTime,
-          to: clockTime,
-          title: z.string().trim().min(2, 'Write what you train.').max(80),
-          type: z.enum(['COURT', 'GYM']),
-          facilityId: z.uuid('Choose a place.'),
-        })
-        .refine(({ from, to }) => to > from, endsLater),
-    )
+    .array(z.object({ weekday, ...weeklyFields }).refine(({ from, to }) => to > from, endsLater))
     .min(1, 'Add at least one session.')
-    .max(14),
+    .max(WEEKLY_MOST),
 });
+/** The office puts one training time on one or more days of a team's week. */
+export const addWeeklySchema = z
+  .object({
+    teamId: z.uuid(),
+    seasonId: z.uuid(),
+    weekdays: z.array(weekday).min(1, 'Choose at least one day.').max(7),
+    ...weeklyFields,
+  })
+  .refine(({ from, to }) => to > from, endsLater);
+export const changeWeeklySchema = z
+  .object({ weekday, ...weeklyFields })
+  .refine(({ from, to }) => to > from, endsLater);
 
 export type AdminSession = z.infer<typeof adminSessionSchema>;
 export type AdminWeek = z.infer<typeof adminWeekSchema>;
@@ -221,6 +244,8 @@ export type SeasonClash = z.infer<typeof seasonClashSchema>;
 export type SeasonPlanState = (typeof seasonPlanStates)[number];
 export type SaveSeasonInput = z.infer<typeof saveSeasonSchema>;
 export type WeeklySession = z.infer<typeof weeklySchema>;
+export type AddWeeklyInput = z.infer<typeof addWeeklySchema>;
+export type ChangeWeeklyInput = z.infer<typeof changeWeeklySchema>;
 export type RemindCoachInput = z.infer<typeof remindCoachSchema>;
 export type CoachSeason = z.infer<typeof coachSeasonSchema>;
 export type SaveSeasonPlanInput = z.infer<typeof saveSeasonPlanSchema>;

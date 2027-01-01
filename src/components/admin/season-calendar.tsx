@@ -76,7 +76,7 @@ export function SeasonCalendar({
                   .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
                 const [entry] = entries;
                 const look = cx(
-                  'grid min-h-11 w-full place-items-center rounded-lg font-semibold',
+                  'grid min-h-11 w-full place-items-center rounded-lg font-semibold md:min-h-18 md:content-start md:justify-items-start md:px-2 md:py-1.5 md:text-start',
                   entry ? looks[entry.state] : 'text-slate',
                   day === today && 'outline-2 outline-navy',
                 );
@@ -90,6 +90,15 @@ export function SeasonCalendar({
                 const body = (
                   <>
                     <span aria-hidden={Boolean(entry)}>{f.dayNumber(day)}</span>
+                    {entry && (
+                      <span
+                        aria-hidden
+                        className="w-full truncate text-xs leading-4 font-semibold max-md:hidden"
+                      >
+                        {entry.from && <b className="block">{f.hour(entry.from)}</b>}
+                        {entry.title}
+                      </span>
+                    )}
                     {entry && <span className="sr-only">{`${f.fullDay(day)}: ${words}`}</span>}
                   </>
                 );

@@ -3,6 +3,9 @@ import {
   shortTeamName,
   todayIn,
   zonedToUtc,
+  WEEKLY_MOST,
+  type AddWeeklyInput,
+  type ChangeWeeklyInput,
   type CoachSeason,
   type RemindCoachInput,
   type SaveSeasonInput,
@@ -25,7 +28,7 @@ import { lockClub } from '../db/numbering';
 import { AppError } from '../errors';
 import { isoDay } from '../member/member-context';
 import { NotifierService } from '../notifications/notifier.service';
-import { clashesOf, minutesOf, occurrences } from './season-rules';
+import { clashesOf, minutesOf, occurrences, overlaps } from './season-rules';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const utcDay = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -46,8 +49,8 @@ const teamName = (team: { name: string; sport: { name: string } }) =>
   `${team.sport.name} ${shortTeamName(team.name)}`;
 
 /**
- * A season of training. The coach writes the week of a team, the club's office gives it a court
- * and publishes it, and only then the sessions exist for the players.
+ * A season of training. The coach or the club's office writes the week of a team, the office
+ * publishes it, and only then the sessions exist for the players.
  */
 export class SeasonService {
   constructor(
@@ -198,6 +201,19 @@ export class SeasonService {
         `${a.day}${a.from ?? ''}`.localeCompare(`${b.day}${b.from ?? ''}`),
       ),
       places,
+      others: plans
+        .filter(({ teamId }) => teamId !== team?.id)
+        .flatMap((row) =>
+          row.sessions.map((weekly) => ({
+            id: weekly.id,
+            weekday: weekly.weekday,
+            from: weekly.startsAt,
+            to: weekly.endsAt,
+            team: teamName(row.team),
+            coach: (weekly.coach ?? row.team.coach)?.fullName ?? null,
+            place: weekly.facility && { id: weekly.facility.id, name: weekly.facility.name },
+          })),
+        ),
     };
   }
 
@@ -260,6 +276,153 @@ export class SeasonService {
     }
   }
 
+  /**
+   * Puts one training time on days of a team's week. What the office plans itself needs nobody's
+   * approval, so the plan can be published at once.
+   */
+  async addWeekly(actor: Actor, input: AddWeeklyInput): Promise<{ added: number }> {
+    const { teamId, seasonId, weekdays, from, to, ...rest } = input;
+    const days = [...new Set(weekdays)];
+    return this.changeWeek(actor, { teamId, seasonId }, async (tx, { planId, free }) => {
+      const rows = days.map((weekday) => ({ ...rest, weekday, startsAt: from, endsAt: to }));
+      const { coachId, count } = await free(rows);
+      if (count + rows.length > WEEKLY_MOST) {
+        throw new AppError('CONFLICT', `A team has ${WEEKLY_MOST} training times a week at most.`);
+      }
+      const plan = await planId();
+      await tx.trainingPlanSession.createMany({
+        data: rows.map((row) => ({ ...row, clubId: actor.clubId, planId: plan, coachId })),
+      });
+      return { added: rows.length };
+    });
+  }
+
+  /** Gives one weekly training another day, time, place or name before the plan is published. */
+  async changeWeekly(actor: Actor, id: string, input: ChangeWeeklyInput): Promise<void> {
+    const { from, to, ...rest } = input;
+    const row = { ...rest, startsAt: from, endsAt: to };
+    await this.changeWeek(actor, await this.weekOf(actor, id), async (tx, { planId, free }) => {
+      await free([row], id);
+      await planId();
+      const { count } = await tx.trainingPlanSession.updateMany({
+        where: { id, clubId: actor.clubId },
+        data: row,
+      });
+      // The coach saved the week again in the meantime.
+      if (!count) throw noWeekly();
+    });
+  }
+
+  async removeWeekly(actor: Actor, id: string): Promise<void> {
+    const { clubId } = actor;
+    const key = await this.weekOf(actor, id);
+    await this.changeWeek(actor, key, async (tx, { planId }) => {
+      const plan = await planId();
+      await tx.trainingPlanSession.deleteMany({ where: { id, clubId } });
+      // A week without training is no plan.
+      if (!(await tx.trainingPlanSession.count({ where: { planId: plan, clubId } }))) {
+        await tx.trainingPlan.deleteMany({ where: { id: plan, clubId } });
+      }
+    });
+  }
+
+  private async weekOf(actor: Actor, id: string) {
+    const weekly = await this.prisma.forClub(actor.clubId).trainingPlanSession.findFirst({
+      where: { id },
+      include: { plan: true },
+    });
+    if (!weekly) throw noWeekly();
+    return { teamId: weekly.plan.teamId, seasonId: weekly.plan.seasonId };
+  }
+
+  /** One change by the office to a week that is not published yet, with what it must not break. */
+  private async changeWeek<T>(
+    actor: Actor,
+    { teamId, seasonId }: { teamId: string; seasonId: string },
+    change: (
+      tx: Prisma.TransactionClient,
+      week: {
+        /** The plan that the change belongs to. It is made when there is none. */
+        planId: () => Promise<string>;
+        /** Refuses a time when the team, its coach or the place is needed somewhere else. */
+        free: (
+          wanted: { weekday: number; startsAt: string; endsAt: string; facilityId: string }[],
+          except?: string,
+        ) => Promise<{ coachId: string | null; count: number }>;
+      },
+    ) => Promise<T>,
+  ): Promise<T> {
+    const { db, today } = await this.load(actor);
+    const { clubId } = actor;
+    const [season, team, places] = await Promise.all([
+      db.season.findFirst({ where: { id: seasonId } }),
+      db.team.findFirst({ where: { id: teamId, deletedAt: null }, include: { coach: true } }),
+      placesOf(db),
+    ]);
+    if (!season) throw noSeason();
+    if (!team) throw new AppError('NOT_FOUND', 'This team does not exist.');
+    if (isoDay(season.endsOn) < today) throw new AppError('CONFLICT', 'This season is over.');
+    return this.prisma.unscoped.$transaction(async (tx) => {
+      await lockClub(tx, clubId);
+      const key = { teamId_seasonId: { teamId, seasonId } };
+      const old = await tx.trainingPlan.findUnique({ where: key });
+      if (old?.status === 'PUBLISHED') {
+        throw new AppError('CONFLICT', 'This plan is published. Change single sessions instead.');
+      }
+      return change(tx, {
+        planId: async () => {
+          const plan = await tx.trainingPlan.upsert({
+            where: key,
+            create: { clubId, teamId, seasonId, status: 'READY' },
+            update: { status: 'READY' },
+          });
+          await audit(tx, actor, 'SEASON_PLAN_SAVED', 'training_plan', plan.id);
+          return plan.id;
+        },
+        free: async (wanted, except) => {
+          const plans = await tx.trainingPlan.findMany({
+            where: { clubId, seasonId, team: { deletedAt: null } },
+            include: planDetails,
+          });
+          for (const row of wanted) {
+            const place = places.find(({ id }) => id === row.facilityId);
+            if (!place) {
+              throw new AppError('VALIDATION_FAILED', 'Choose a place from the list.', {
+                facilityId: 'Choose a place from the list.',
+              });
+            }
+            for (const plan of plans) {
+              for (const other of plan.sessions) {
+                if (other.id === except || other.weekday !== row.weekday) continue;
+                if (!overlaps(other, row)) continue;
+                const own = plan.teamId === teamId;
+                const coach = other.coach ?? plan.team.coach;
+                const who = own
+                  ? teamName(plan.team)
+                  : other.facilityId === row.facilityId
+                    ? place.name
+                    : coach && coach.id === team.coachId
+                      ? coach.fullName
+                      : null;
+                if (!who) continue;
+                throw new AppError(
+                  'CONFLICT',
+                  own
+                    ? `${who} already trains on ${DAYS[row.weekday]} from ${other.startsAt} to ${other.endsAt}.`
+                    : `${who} is with ${teamName(plan.team)} on ${DAYS[row.weekday]} from ${other.startsAt} to ${other.endsAt}.`,
+                );
+              }
+            }
+          }
+          return {
+            coachId: team.coachId,
+            count: plans.find((plan) => plan.teamId === teamId)?.sessions.length ?? 0,
+          };
+        },
+      });
+    });
+  }
+
   /** Gives one weekly session another place, in every week that is still to come. */
   async moveWeekly(actor: Actor, id: string, facilityId: string): Promise<{ changed: number }> {
     const { db, club, now } = await this.load(actor);
@@ -273,7 +436,7 @@ export class SeasonService {
         where: { id: facilityId, isActive: true, kind: { not: 'CLUBHOUSE' } },
       }),
     ]);
-    if (!weekly) throw new AppError('NOT_FOUND', 'This weekly session does not exist.');
+    if (!weekly) throw noWeekly();
     if (!facility) {
       throw new AppError('VALIDATION_FAILED', 'Choose a place from the list.', {
         facilityId: 'Choose a place from the list.',
@@ -620,6 +783,8 @@ export class SeasonService {
 
 const noSeason = () => new AppError('NOT_FOUND', 'This season does not exist.');
 
+const noWeekly = () => new AppError('NOT_FOUND', 'This weekly session does not exist.');
+
 const plansOf = (db: ClubClient, seasonId: string) =>
   db.trainingPlan.findMany({
     where: { seasonId, team: { deletedAt: null } },
@@ -658,7 +823,17 @@ const seasonView = (row: SeasonRow): Season => ({
 
 function clashViews(plans: PlanRow[]): SeasonClash[] {
   const rows = plans.flatMap(({ team, sessions }) =>
-    sessions.map((session) => ({ ...session, teamId: team.id, teamName: teamName(team) })),
+    sessions.map((session) => {
+      // A week that was planned before the team had a coach.
+      const coach = session.coach ?? team.coach;
+      return {
+        ...session,
+        coach,
+        coachId: coach?.id ?? null,
+        teamId: team.id,
+        teamName: teamName(team),
+      };
+    }),
   );
   return clashesOf(rows).map(({ kind, a, b }) => ({
     kind,
@@ -679,7 +854,7 @@ const weekView = (plan: PlanRow, clashes: SeasonClash[]): WeeklySession[] =>
     title: row.title,
     type: row.type as WeeklySession['type'],
     place: row.facility ? { id: row.facility.id, name: row.facility.name } : null,
-    coach: row.coach?.fullName ?? null,
+    coach: (row.coach ?? plan.team.coach)?.fullName ?? null,
     clash: clashes.some(({ rows }) => rows.some(({ id }) => id === row.id)),
   }));
 

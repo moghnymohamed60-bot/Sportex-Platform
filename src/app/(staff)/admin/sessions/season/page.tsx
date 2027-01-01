@@ -2,12 +2,13 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { ScheduleTabs } from '@/components/admin/schedule-tabs';
 import { SeasonCalendar } from '@/components/admin/season-calendar';
-import { SeasonButton, WeeklyCourtButton } from '@/components/admin/season-forms';
+import { SeasonButton } from '@/components/admin/season-forms';
+import { WeekPlanner } from '@/components/admin/week-planner';
 import { ActionButton } from '@/components/ui/action';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Select } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
-import { Card, Chip, Empty, PageHead, Stat, Table, type Tone } from '@/components/ui/parts';
+import { Card, Chip, Empty, PageHead, Stat, type Tone } from '@/components/ui/parts';
 import { cx } from '@/lib/cx';
 import * as f from '@/lib/format';
 import { idOf, one, titled } from '@/lib/page';
@@ -62,10 +63,11 @@ export default async function SeasonSchedulePage({
           <SeasonButton
             key={season.id}
             season={season}
+            today={page.today}
             locked={teams.some(({ status }) => status === 'PUBLISHED')}
           />
         )}
-        <SeasonButton />
+        <SeasonButton today={page.today} />
       </PageHead>
       <ScheduleTabs current="season" />
     </>
@@ -178,76 +180,45 @@ export default async function SeasonSchedulePage({
         />
       </div>
       {team && (
-        <div className="grid items-start gap-5 lg:grid-cols-[1.8fr_1fr]">
-          <div className="min-w-0 space-y-5">
-            <Card
-              title={t('weekly')}
-              note={
-                team.coach
-                  ? t('weeklyNote', { team: team.name, coach: team.coach })
-                  : t('weeklyNoCoach', { team: team.name })
-              }
-              aside={<Chip tone={tones[team.status]}>{t(`status.${team.status}`)}</Chip>}
-            >
-              {team.week.length ? (
-                <Table
-                  label={t('weekly')}
-                  head={[
-                    t('day'),
-                    t('time'),
-                    t('session'),
-                    t('venue'),
-                    <span key="court" className="sr-only">
-                      {t('court')}
-                    </span>,
-                  ]}
+        <div className="space-y-5">
+          <Card
+            title={t('weekly')}
+            note={
+              team.coach
+                ? t('weeklyNote', { team: team.name, coach: team.coach })
+                : t('weeklyNoCoach', { team: team.name })
+            }
+            aside={<Chip tone={tones[team.status]}>{t(`status.${team.status}`)}</Chip>}
+          >
+            <WeekPlanner
+              key={`${season.id}${team.id}`}
+              team={team}
+              seasonId={season.id}
+              others={page.others}
+              places={page.places}
+            />
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {team.status === 'READY' && team.planId && (
+                <ActionButton
+                  said
+                  size="lg"
+                  path={`admin/season-plans/${team.planId}/publish`}
+                  done={t('published')}
+                  confirm={{
+                    title: t('publishTitle', { team: team.name }),
+                    text: t('publishText'),
+                    yes: t('publish'),
+                    no: all('common.cancel'),
+                  }}
                 >
-                  {team.week.map((row) => (
-                    <tr key={row.id} className={row.clash ? 'bg-red-tint' : ''}>
-                      <td className="ps-2 font-bold">{f.dayName(row.weekday)}</td>
-                      <td>{f.hourRange(row.from, row.to)}</td>
-                      <td>
-                        <p className="font-semibold">{row.title}</p>
-                        <p className="text-xs text-slate">{all(`coach.type.${row.type}`)}</p>
-                      </td>
-                      <td>
-                        <p>{row.place?.name ?? '–'}</p>
-                        {row.clash && (
-                          <p className="flex items-center gap-1 text-xs font-bold text-red">
-                            <Icon name="alert" className="size-4" />
-                            {t('clash')}
-                          </p>
-                        )}
-                      </td>
-                      <td className="text-end">
-                        <WeeklyCourtButton weekly={row} places={page.places} />
-                      </td>
-                    </tr>
-                  ))}
-                </Table>
-              ) : (
-                <Empty icon="calendar" title={t('waiting')} text={t('waitingText')} />
+                  {t('publish')}
+                </ActionButton>
               )}
-              <div className="mt-5 flex flex-wrap gap-3">
-                {team.status === 'READY' && team.planId && (
-                  <ActionButton
-                    said
-                    size="lg"
-                    path={`admin/season-plans/${team.planId}/publish`}
-                    done={t('published')}
-                    confirm={{
-                      title: t('publishTitle', { team: team.name }),
-                      text: t('publishText'),
-                      yes: t('publish'),
-                      no: all('common.cancel'),
-                    }}
-                  >
-                    {t('publish')}
-                  </ActionButton>
-                )}
-                {(team.status === 'NONE' || team.status === 'DRAFT') &&
-                  (team.coach ? (
+              {(team.status === 'NONE' || team.status === 'DRAFT') &&
+                (team.coach ? (
+                  <>
                     <ActionButton
+                      variant="outline"
                       size="lg"
                       path="admin/season-plans/remind"
                       body={{ teamId: team.id, seasonId: season.id }}
@@ -255,13 +226,18 @@ export default async function SeasonSchedulePage({
                     >
                       {t('remind')}
                     </ActionButton>
-                  ) : (
-                    <ButtonLink size="lg" href={`/admin/players/${team.id}`}>
-                      {t('assign')}
-                    </ButtonLink>
-                  ))}
-              </div>
-            </Card>
+                    <p className="text-sm text-steel">
+                      {t(team.status === 'NONE' ? 'orCoach' : 'drafting')}
+                    </p>
+                  </>
+                ) : (
+                  <ButtonLink variant="outline" size="lg" href={`/admin/players/${team.id}`}>
+                    {t('assign')}
+                  </ButtonLink>
+                ))}
+            </div>
+          </Card>
+          <div className="grid items-start gap-5 lg:grid-cols-[2.4fr_1fr]">
             <SeasonCalendar
               season={season}
               days={page.calendar}
@@ -269,39 +245,39 @@ export default async function SeasonSchedulePage({
               today={page.today}
               link={(month) => link(team.id, month)}
             />
+            <Card title={t('attention')}>
+              <ul className="space-y-4 text-sm">
+                {clashes.map((clash, index) => (
+                  <li key={index} className="flex gap-3">
+                    <Icon name="alert" className="size-5 shrink-0 text-red" />
+                    <div>
+                      <p className="font-bold">
+                        {t(clash.kind === 'PLACE' ? 'hall' : 'twice', { name: clash.name })}
+                      </p>
+                      <p className="text-steel">
+                        {t('clashLine', {
+                          day: f.dayName(clash.weekday),
+                          from: f.hour(clash.from),
+                          to: f.hour(clash.to),
+                          first: clash.rows[0]?.team.name ?? '',
+                          second: clash.rows[1]?.team.name ?? '',
+                        })}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+                {checks.map(({ good, text }) => (
+                  <li key={text} className="flex gap-3">
+                    <Icon
+                      name={good ? 'check' : 'alert'}
+                      className={cx('size-5 shrink-0', good ? 'text-lime-dark' : 'text-amber')}
+                    />
+                    <p className={good ? '' : 'font-bold'}>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           </div>
-          <Card title={t('attention')}>
-            <ul className="space-y-4 text-sm">
-              {clashes.map((clash, index) => (
-                <li key={index} className="flex gap-3">
-                  <Icon name="alert" className="size-5 shrink-0 text-red" />
-                  <div>
-                    <p className="font-bold">
-                      {t(clash.kind === 'PLACE' ? 'hall' : 'twice', { name: clash.name })}
-                    </p>
-                    <p className="text-steel">
-                      {t('clashLine', {
-                        day: f.dayName(clash.weekday),
-                        from: f.hour(clash.from),
-                        to: f.hour(clash.to),
-                        first: clash.rows[0]?.team.name ?? '',
-                        second: clash.rows[1]?.team.name ?? '',
-                      })}
-                    </p>
-                  </div>
-                </li>
-              ))}
-              {checks.map(({ good, text }) => (
-                <li key={text} className="flex gap-3">
-                  <Icon
-                    name={good ? 'check' : 'alert'}
-                    className={cx('size-5 shrink-0', good ? 'text-lime-dark' : 'text-amber')}
-                  />
-                  <p className={good ? '' : 'font-bold'}>{text}</p>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </div>
       )}
     </>
